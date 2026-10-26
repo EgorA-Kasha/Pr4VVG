@@ -1,0 +1,6 @@
+@Pr4VVG_API_HostAddress = http://localhost:5037
+
+GET {{Pr4VVG_API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

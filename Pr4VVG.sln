@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36811.4 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pr4VVG", "Pr4VVG\Pr4VVG.csproj", "{06BBD0DF-3FD3-4146-AAC6-DD41E0B8907C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pr4VVG-API", "Pr4VVG-API\Pr4VVG-API.csproj", "{FEA8AE51-2B59-44DD-BD00-E8D5512EE851}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{06BBD0DF-3FD3-4146-AAC6-DD41E0B8907C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{06BBD0DF-3FD3-4146-AAC6-DD41E0B8907C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{06BBD0DF-3FD3-4146-AAC6-DD41E0B8907C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{06BBD0DF-3FD3-4146-AAC6-DD41E0B8907C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FEA8AE51-2B59-44DD-BD00-E8D5512EE851}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FEA8AE51-2B59-44DD-BD00-E8D5512EE851}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FEA8AE51-2B59-44DD-BD00-E8D5512EE851}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FEA8AE51-2B59-44DD-BD00-E8D5512EE851}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {279A085A-0B6E-4595-AA63-4F4BEE402032}
+	EndGlobalSection
+EndGlobal
