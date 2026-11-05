@@ -15,11 +15,15 @@ namespace Pr4VVG_API.Services
         {
             return await _context.Products.ToListAsync();
         }
+        public async Task<List<Category>> GetAllCategoryAsync()
+        {
+            return await _context.Categories.ToListAsync(); 
+        }
         public async Task<Product?> GetByIdAsync(int id)
         {
             return await _context.Products.FindAsync(id);
         }
-        public async Task<List<Product>> GetForUser()
+        public async Task<List<Product>> GetAllForUserAsync()
         {
             return await _context.Products.Where(a => a.IsAvailable).ToListAsync();
         }
