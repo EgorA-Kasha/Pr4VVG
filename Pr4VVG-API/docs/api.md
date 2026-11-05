@@ -39,7 +39,6 @@ CreatedAt: str // строго не сказано, каким должен быть формат, лишь бы парсилось
 
 Id: int
 Login: str
-PasswordHash: str // не специфицировано FIXME
 Role: str
 CreatedAt: str // см. выше
 
@@ -60,3 +59,46 @@ Id: int
 Name: str
 Address: str
 IsActive: bool // Передаётся, так как админ может вернуть к жизни
+
+
+## Список ручек
+
+Почти все запросы могут возвращать 400, поэтому дальше это явно не указывается.
+
+### Пользователи
+
+#### POST /api/user/register
+
+Это регистрация!
+
+Запрос: UserLoginRegister // Название такое, потому что структура одна и та же для входа и регистрации
+	Login: str
+	Password: str
+
+Ответы:
+* 400 -- Либо логин занят
+* 201 -- Успешная регистрация, результат: UserLoginAnswer(Token: str)
+
+#### POST /api/user/login
+
+Запрос: UserLoginRegister
+	Login: str
+	Password: str
+
+Ответы:
+* 403 -- Неверный логин или пароль
+* 201 -- Успешный вход, результат: UserLoginAnswer(Token: str)
+
+#### GET /api/user/me
+
+Только в контексте пользователя
+
+Ответы:
+* 403 -- Нет данных авторизации
+* 200 -- Результат: User
+
+### Каталог
+
+#### GET /api/catalogue
+
+TODO
