@@ -147,12 +147,11 @@ GET-параметры:
 Ответы:
 * 201 -- Результат: Product
 
-#### PATCH /api/product
+#### PATCH /api/product/<id>
 
 Изменяет произвольное число полей товара, доступно только админу.
 
 Запрос: ProductPatch
-	Id: int
 	?Name: str
 	?Price: string // decimal(18,2)
 	?Description: string?
