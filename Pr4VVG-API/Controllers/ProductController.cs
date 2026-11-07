@@ -51,21 +51,21 @@ namespace Pr4VVG_API.Controllers
             var products = await _service.GetAllForUserAsync();
             return Ok(products);
         }
-        [HttpGet("")]
+        [HttpGet("products/{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetById(int Id)
         {
             var product = await _service.GetByIdAsync(Id);
             return Ok(product);
         }
-        [HttpPost("")]
+        [HttpPost("addproduct")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> CreateProduct(CreateProductReques request)
         {
             var product = await _service.CreateAsync(request);
             return Ok(product);
         }
-        [HttpPut("")]
+        [HttpPut("editproduct")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> EditProduct(int id, CreateProductReques request)
         {

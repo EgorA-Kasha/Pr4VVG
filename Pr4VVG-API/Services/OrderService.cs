@@ -14,15 +14,21 @@ namespace Pr4VVG_API.Services
         {
             return await _context.Orders.ToListAsync();
         }
-        public async Task<List<Order>> GetAllAsync(int Userid)
+        public async Task<List<Order>> GetAllByUserIdAsync(int userId)
         {
-            return await _context.Orders.Where(a=>a.UserId==Userid).ToListAsync();
+            return await _context.Orders.Where(a=>a.UserId==userId).ToListAsync();
         }
-        /*public async Task<List<Product>> GetAllProducts(int Userid)
+        public async Task<List<PickupPoint>> GetAllPointAsync()
         {
-            List<Product> products = new List<Product>();
-            var orders = _context.orders
-            return await _context.Orders.Where(a => a.UserId == Userid).ToListAsync();
-        }*/
+            return await _context.PickupPoints.ToListAsync();
+        }
+        public async Task<List<OrderStatus>> GetAllStatusAsync()
+        {
+            return await _context.OrderStatuses.ToListAsync();
+        }
+        public async Task<List<DeliveryMethod>> GetAllMethodsAsync()
+        {
+            return await _context.DeliveryMethods.ToListAsync();
+        }
     }
 }
