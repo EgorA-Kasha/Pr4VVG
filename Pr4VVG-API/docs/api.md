@@ -7,6 +7,7 @@
 * User
 * Order
 * PickupPoint
+* Category
 
 Схема совпадает со схемой соответствующих таблиц в базе данных, но все внешние ключи разыменовываются, в том числе при связях "многие ко многим" (но только в нужных случаях).
 
@@ -20,7 +21,7 @@ Id: int
 Name: str
 Price: string // decimal(18,2)
 Description: string?
-Category: str
+Category: Category
 ImagePath: str
 StockQuantity: int
 ItemsPerPackage: int
@@ -63,6 +64,13 @@ Name: str
 Address: str
 IsActive: bool // Передаётся, так как админ может вернуть к жизни
 
+### Category
+
+Id: int
+Name: str
+
+// Ввести отдельную сущность для категорий пришлось из-за требования о возможности изменения категорий (т.е. переименования)
+
 
 ## Список ручек
 
@@ -103,7 +111,7 @@ IsActive: bool // Передаётся, так как админ может ве
 
 ### Перечисления
 
-#### GET /api/category, GET /api/role, GET /api/order_status
+#### GET /api/role, GET /api/order_status
 
 GET /api/role только для администратора (чтобы не раскрывать внутреннюю структуру посторонним).
 
@@ -121,7 +129,7 @@ GET-параметры:
 * ?name_contains -- Если задано, то возвращает только товары, имя которых содержит эту подстроку
 * ?price_ge (decimal) -- Если задано, то возвращает товары, стоимость которых не меньше указанной
 * ?price_le (decimal) -- Если задано, то возвращает товары, стоимость которых не больше указанной
-* ?category -- Если задано, то возвращает товары только этой категории
+* ?category (int) -- Если задано, то возвращает товары только этой категории
 * ?all (bool) -- Если задано, то отображает в том числе товары, которые рядовой покупатель видеть не должен. Только для админов.
 
 Ответы:
@@ -141,7 +149,7 @@ GET-параметры:
 	Name: str
 	Price: string // decimal(18,2)
 	Description: string?
-	Category: str
+	Category: int
 	ImagePath: str
 	ItemsPerPackage: int
 
@@ -156,7 +164,7 @@ GET-параметры:
 	?Name: str
 	?Price: string // decimal(18,2)
 	?Description: string?
-	?Category: str
+	?Category: int
 	?ImagePath: str
 	?StockQuantity: int
 	?ItemsPerPackage: int
@@ -275,3 +283,28 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 Ответ:
 * 200 -- Результат: PickupPoint // FIXME вопрос, должны ли PATCH возвращать весь объект, или только путь, или вообще ничего
 * 400, 403, 404
+
+### Категории
+
+#### GET /api/category
+
+Ответ:
+* 200 -- Результат: list[Category]
+
+#### POST /api/category
+
+Только для админа.
+
+Запрос: CategoryNew
+	Name: str
+
+Ответ:
+* 200 -- Результат: Category
+* 400, 403
+
+#### PATCH /api/category/<id>
+
+Только для админа.
+
+Запрос: CategoryPatch
+	name: str
