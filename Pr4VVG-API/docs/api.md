@@ -27,13 +27,14 @@ ItemsPerPackage: int
 IsAvailable: bool
 AverageRating: float
 RatingsCount: int
+Reviews: list[Review]
 
 ### Review
 
 Id: int
 User: User
 Rating: int
-Comment: str
+Comment: str // FIXME это поле nullable?
 CreatedAt: str // строго не сказано, каким должен быть формат, лишь бы парсилось (допустим ISO 8601)
 // IsDeleted нет, потому что администратор не может восстанавливать удалённые отзывы, а обычному пользователю они так и так не видны
 
@@ -216,6 +217,32 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 * 200 -- Результат: Order // FIXME вопрос, должны ли PATCH возвращать весь объект, или только путь, или вообще ничего
 * 400, 403, 404
 
+### Отзывы
+
+#### POST /api/review
+
+Только для зарегистрированных.
+
+Запрос: ReviewNew
+	Product: int
+	Rating: int
+	Comment: str? // FIXME это поле nullable? См. выше
+
+Ответ:
+* 201 -- Результат: Review
+* 400, 403
+
+
+#### DELETE /api/review/<id>
+
+Только для админа.
+
+Запрос: ReviewDelete
+	Id: int
+
+Ответ:
+* 204
+* 400, 403, 404
 
 ### Остальное
 
