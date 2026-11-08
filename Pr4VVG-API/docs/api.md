@@ -244,9 +244,34 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 * 204
 * 400, 403, 404
 
-### Остальное
+### ПВЗ
 
 #### GET /api/pickup_point
 
 Ответ:
 * 200 -- Результат: list[PickupPoint]
+
+#### POST /api/pickup_point
+
+Только для админа.
+
+Запрос: PickupPointNew
+	Name: str
+	Address: str
+
+Ответ:
+* 201 -- Результат: PickupPoint
+* 400, 403
+
+#### PATCH /api/pickup_point/<id>
+
+Только для админа.
+
+Запрос: PickupPointPatch
+	?Name: str
+	?Address: str
+	?IsActive: bool
+
+Ответ:
+* 200 -- Результат: PickupPoint // FIXME вопрос, должны ли PATCH возвращать весь объект, или только путь, или вообще ничего
+* 400, 403, 404
