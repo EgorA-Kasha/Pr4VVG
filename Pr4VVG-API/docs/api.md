@@ -308,3 +308,28 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 
 Запрос: CategoryPatch
 	name: str
+
+### Избранное
+
+Админ может работать с избранным любого пользователя, пользователь может работать только со своим избранным, гость не может работать ни с чем.
+
+#### GET /api/favorite/<user-id>
+
+Ответ:
+* 200 -- Результат: list[Product]
+* 400, 403, 404
+
+#### POST /api/favorite/<user-id>
+
+Запрос: FavoriteNew
+	Product: int
+
+Ответ:
+* 204
+* 400, 403, 404
+
+#### DELETE /api/favorite/<user-id>/<product-id>
+
+Ответ:
+* 204
+* 400, 403, 404
