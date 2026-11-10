@@ -9,65 +9,67 @@ namespace Pr4VVG_API.Services
         private readonly MarketplaceContext _context;
         public async Task<List<CreateCartItemReques>> GetAllByUserIdAsync(int userId)
         {
-            var List = await _context.CartItems.Where(a => a.UserId == userId).ToListAsync();
-            List<CreateCartItemReques> a=new List<CreateCartItemReques>();
-            foreach ( CartItem i in List )
-            {
-                a.Add( new CreateCartItemReques() { Id = i.Id,UserId = i.UserId,Product=i.Product,Quantity=i.Quantity});
-            }
-            return a;
-        }
-        public async Task<bool> DeleteCartItemAsync(int CartItemId)
-        {
-            var item = await _context.CartItems.FirstAsync(a => a.Id == CartItemId);
-            if(item != null)
-            {
-                _context.CartItems.Remove(item);
-                await _context.SaveChangesAsync();
-                return true;
-            }
-            {
-                return false;
-            }            
-        }
-        public async Task<bool> MinusCartItemAsync(int CartItemId)
-        {
-            var item = await _context.CartItems.FirstAsync(a => a.Id == CartItemId);
-            if (item != null)
-            {
-                if (item.Quantity == 1)
+            return await _context.CartItems
+                .AsNoTracking()
+                .Where(a => a.UserId == userId)
+                .Include(a => a.Product)
+                .Select(i => new CreateCartItemReques
                 {
-                    item.Quantity -= 1;
-                    await _context.SaveChangesAsync();
-                    return true;
-                }
-                else
-                {
-                    _context.CartItems.Remove(item);
-                    await _context.SaveChangesAsync();
-                    return true;
-                }
-            }
-            {
-                return false;
-            }
+                    Id = i.Id,
+                    UserId = i.UserId,
+                    Quantity = i.Quantity,
+                    Product = i.Product
+                })
+                .ToListAsync();
         }
-        public async Task<CartItem> AddCartItemAsync(int UserId,int ProductId)
+        public async Task<bool> DeleteCartItemAsync(int cartItemId)
         {
-            var item = await _context.CartItems.FirstOrDefaultAsync(a =>a.UserId==UserId && a.ProductId == ProductId);
-            if(item != null)
+            var item = await _context.CartItems
+                .FirstOrDefaultAsync(a => a.Id == cartItemId);
+
+            if (item is null) return false;
+
+            _context.CartItems.Remove(item);
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> MinusCartItemAsync(int cartItemId)
+        {
+            var item = await _context.CartItems
+                .FirstOrDefaultAsync(a => a.Id == cartItemId);
+
+            if (item is null) return false;
+
+            if (item.Quantity <= 1)
             {
-                item.Quantity += 1;
-                await _context.SaveChangesAsync();
-                return item;
+                _context.CartItems.Remove(item); 
             }
             else
             {
-                item = new CartItem { UserId = UserId, ProductId = ProductId, Quantity = 1 };
-                await _context.CartItems.AddAsync(item);
-                await _context.SaveChangesAsync();
-                return item;
+                item.Quantity -= 1;
             }
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<CartItem?> AddCartItemAsync(int userId, int productId)
+        {
+            var productExists = await _context.Products.AnyAsync(p => p.Id == productId);
+            if (!productExists) return null;
+            var item = await _context.CartItems
+                .FirstOrDefaultAsync(a => a.UserId == userId && a.ProductId == productId);
+            if (item is not null)
+            {
+                item.Quantity += 1;
+            }
+            else
+            {
+                item = new CartItem { UserId = userId, ProductId = productId, Quantity = 1 };
+                await _context.CartItems.AddAsync(item);
+            }
+            await _context.SaveChangesAsync();
+            return item;
         }
     }
 }
