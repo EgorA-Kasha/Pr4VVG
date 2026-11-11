@@ -90,7 +90,7 @@ Name: str
 
 ### Пользователи
 
-#### POST /api/user/register
+#### POST `/api/user/register`
 
 Это регистрация!
 
@@ -102,7 +102,7 @@ Name: str
 * 400 -- Либо логин занят
 * 201 -- Успешная регистрация, результат: UserLoginAnswer(Token: str)
 
-#### POST /api/user/login
+#### POST `/api/user/login`
 
 Запрос: UserLoginRegister
 	Login: str
@@ -112,7 +112,7 @@ Name: str
 * 403 -- Неверный логин или пароль
 * 201 -- Успешный вход, результат: UserLoginAnswer(Token: str)
 
-#### GET /api/user/me
+#### GET `/api/user/me`
 
 Только в контексте пользователя
 
@@ -123,18 +123,18 @@ Name: str
 
 ### Перечисления
 
-#### GET /api/role, GET /api/order_status
+#### GET `/api/role`, GET `/api/order_status`
 
-GET /api/role только для администратора (чтобы не раскрывать внутреннюю структуру посторонним).
+GET `/api/role` только для администратора (чтобы не раскрывать внутреннюю структуру посторонним).
 
 Ответы:
 * 200 -- Результат: list[str]
-* 403 -- Недостаточно прав (только /api/role)
+* 403 -- Недостаточно прав (только `/api/role`)
 
 
 ### Товары
 
-#### GET /api/product
+#### GET `/api/product`
 
 GET-параметры:
 
@@ -147,13 +147,13 @@ GET-параметры:
 Ответы:
 * 200 -- Результат: list[Product]
 
-#### GET /api/product/<id>
+#### GET `/api/product/<id>`
 
 Ответы:
 * 200 -- Результат: Product
 * 404
 
-#### POST /api/product
+#### POST `/api/product`
 
 Создаёт товар, доступно только админу.
 
@@ -168,7 +168,7 @@ GET-параметры:
 Ответы:
 * 201 -- Результат: Product
 
-#### PATCH /api/product/<id>
+#### PATCH `/api/product/<id>`
 
 Изменяет произвольное число полей товара, доступно только админу.
 
@@ -188,7 +188,7 @@ GET-параметры:
 
 ### Заказы
 
-#### GET /api/order
+#### GET `/api/order`
 
 GET-параметры:
 * ?user (int) -- Если задано, то возвращает только заказы этого пользователя.
@@ -199,7 +199,7 @@ GET-параметры:
 * 200 -- Результат: list[Order]
 * 400, 403
 
-#### GET /api/order/<id>
+#### GET `/api/order/<id>`
 
 Админу доступен любой заказ. Пользователю доступны только свои заказы. Гостю ничего не доступно. 
 
@@ -207,7 +207,7 @@ GET-параметры:
 * 200 -- Результат: Order
 * 400, 403, 404
 
-#### POST /api/order
+#### POST `/api/order`
 
 Только для зарегистрированных.
 
@@ -226,7 +226,7 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 * 201 -- Результат: Order
 * 400, 403
 
-#### PATCH /api/order/<id>
+#### PATCH `/api/order/<id>`
 
 Только для админа.
 
@@ -239,7 +239,7 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 
 ### Отзывы
 
-#### POST /api/review
+#### POST `/api/review`
 
 Только для зарегистрированных.
 
@@ -253,7 +253,7 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 * 400, 403
 
 
-#### DELETE /api/review/<id>
+#### DELETE `/api/review/<id>`
 
 Только для админа.
 
@@ -263,12 +263,12 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 
 ### ПВЗ
 
-#### GET /api/pickup_point
+#### GET `/api/pickup_point`
 
 Ответ:
 * 200 -- Результат: list[PickupPoint]
 
-#### POST /api/pickup_point
+#### POST `/api/pickup_point`
 
 Только для админа.
 
@@ -280,7 +280,7 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 * 201 -- Результат: PickupPoint
 * 400, 403
 
-#### PATCH /api/pickup_point/<id>
+#### PATCH `/api/pickup_point/<id>`
 
 Только для админа.
 
@@ -295,12 +295,12 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 
 ### Категории
 
-#### GET /api/category
+#### GET `/api/category`
 
 Ответ:
 * 200 -- Результат: list[Category]
 
-#### POST /api/category
+#### POST `/api/category`
 
 Только для админа.
 
@@ -311,7 +311,7 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 * 200 -- Результат: Category
 * 400, 403
 
-#### PATCH /api/category/<id>
+#### PATCH `/api/category/<id>`
 
 Только для админа.
 
@@ -322,13 +322,13 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 
 Админ может работать с избранным любого пользователя, пользователь может работать только со своим избранным, гость не может работать ни с чем.
 
-#### GET /api/user/<user-id>/favorite
+#### GET `/api/user/<user-id>/favorite`
 
 Ответ:
 * 200 -- Результат: list[Product]
 * 400, 403, 404
 
-#### POST /api/user/<user-id>/favorite
+#### POST `/api/user/<user-id>/favorite`
 
 Здесь используется POST, а не PATCH, потому что здесь создаётся ресурс по пути `/api/user/<user-id>/favorite/<product-id>` (можно и PATCH, правильного ответа, наверное, нет) 
 
@@ -339,7 +339,7 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 * 204
 * 400, 403, 404
 
-#### DELETE /api/user/<user-id>/favorite/<product-id>
+#### DELETE `/api/user/<user-id>/favorite/<product-id>`
 
 Ответ:
 * 204
@@ -349,13 +349,13 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 
 Админ может работать с корзиной любого пользователя, пользователь может работать только со своей корзиной, гость не может работать ни с чем.
 
-#### GET /api/user/<user-id>/cart
+#### GET `/api/user/<user-id>/cart`
 
 Ответ:
 * 200 -- Результат: list[CartLine]
 * 400, 403, 404
 
-#### POST /api/user/<user-id>/cart
+#### POST `/api/user/<user-id>/cart`
 
 Запрос: CartLineNew
 	Product: int
@@ -365,7 +365,7 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 * 204
 * 400, 403, 404
 
-#### DELETE /api/user/<user-id>/cart/<product-id>
+#### DELETE `/api/user/<user-id>/cart/<product-id>`
 
 Ответ:
 * 204
