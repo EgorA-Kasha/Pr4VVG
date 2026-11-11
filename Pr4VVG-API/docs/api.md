@@ -421,13 +421,12 @@ FavoriteNew
 * 200 -- Результат: list[CartLine]
 * 400, 403, 404
 
-#### POST `/api/user/<user-id>/cart`
+#### PUT `/api/user/<user-id>/cart/<product-id>`
 
 Запрос:
 
 ```
 CartLineNew
-	Product: int
 	Count: int
 ```
 
