@@ -17,6 +17,7 @@
 
 ### Product
 
+```
 Id: int
 Name: str
 Price: string // decimal(18,2)
@@ -29,25 +30,31 @@ IsAvailable: bool
 AverageRating: float
 RatingsCount: int
 Reviews: list[Review]
+```
 
 ### Review
 
+```
 Id: int
 User: User
 Rating: int
 Comment: str?
 CreatedAt: str // строго не сказано, каким должен быть формат, лишь бы парсилось (допустим ISO 8601)
 // IsDeleted нет, потому что администратор не может восстанавливать удалённые отзывы, а обычному пользователю они так и так не видны
+```
 
 ### User
 
+```
 Id: int
 Login: str
 Role: str
 CreatedAt: str // см. выше
+```
 
 ### Order
 
+```
 Id: int
 User: User
 CreatedAt: str // см. выше
@@ -57,29 +64,38 @@ DeliveryAddress: str?
 PickupPoint: PickupPoint?
 Status: str
 Products: list[OrderLine]
+```
 
 ### CartLine
 
+```
 Product: Product
 Count: int
+```
 
 ### OrderLine
 
+```
 Product: Product
 Count: int
 Price: str // см. выше
+```
 
 ### PickupPoint
 
+```
 Id: int
 Name: str
 Address: str
 IsActive: bool // Передаётся, так как админ может вернуть к жизни
+```
 
 ### Category
 
+```
 Id: int
 Name: str
+```
 
 // Ввести отдельную сущность для категорий пришлось из-за требования о возможности изменения категорий (т.е. переименования)
 
@@ -94,9 +110,13 @@ Name: str
 
 Это регистрация!
 
-Запрос: UserLoginRegister // Название такое, потому что структура одна и та же для входа и регистрации
+Запрос:
+
+```
+UserLoginRegister // Название такое, потому что структура одна и та же для входа и регистрации
 	Login: str
 	Password: str
+```
 
 Ответы:
 * 400 -- Либо логин занят
@@ -104,9 +124,13 @@ Name: str
 
 #### POST `/api/user/login`
 
-Запрос: UserLoginRegister
+Запрос:
+
+```
+UserLoginRegister
 	Login: str
 	Password: str
+```
 
 Ответы:
 * 403 -- Неверный логин или пароль
@@ -157,13 +181,17 @@ GET-параметры:
 
 Создаёт товар, доступно только админу.
 
-Запрос: ProductNew
+Запрос:
+
+```
+ProductNew
 	Name: str
 	Price: string // decimal(18,2)
 	Description: string?
 	Category: int
 	ImagePath: str
 	ItemsPerPackage: int
+```
 
 Ответы:
 * 201 -- Результат: Product
@@ -172,7 +200,10 @@ GET-параметры:
 
 Изменяет произвольное число полей товара, доступно только админу.
 
-Запрос: ProductPatch
+Запрос:
+
+```
+ProductPatch
 	?Name: str
 	?Price: string // decimal(18,2)
 	?Description: string?
@@ -181,6 +212,7 @@ GET-параметры:
 	?StockQuantity: int
 	?ItemsPerPackage: int
 	?IsAvailable: bool
+```
 
 Ответы:
 * 200 -- Результат: Product
@@ -211,15 +243,21 @@ GET-параметры:
 
 Только для зарегистрированных.
 
-Запрос: OrderNew
+Запрос:
+
+```
+OrderNew
 	FromCart: bool
 	Products: list[CartLine]
 	DeliveryMethod: str
 	DeliveryAddress: str?
 	PickupPoint: int?
+```
 
 Если задан FromCart, то Products должен быть пустым, а если не задан, то непустым, иначе 400.
+
 Если задан FromCart, список товаров берётся из корзины пользователя (которая не должна быть пустой, иначе 400); содержимое корзины при успешном создании заказа опустошается.
+
 DeliveryMethod должен быть доступен для заказа. DeliveryAddress и PickupPoint должны соответствовать DeliveryMethod, иначе 400.
 
 Ответы:
@@ -230,8 +268,12 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 
 Только для админа.
 
-Запрос: OrderPatch
+Запрос:
+
+```
+OrderPatch
 	?Status: str // Поле может отсутствовать, так как, возможно, в будущем увеличится число полей, которые можно будет менять.
+```
 
 Ответ:
 * 200 -- Результат: Order
@@ -243,10 +285,14 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 
 Только для зарегистрированных.
 
-Запрос: ReviewNew
+Запрос:
+
+```
+ReviewNew
 	Product: int
 	Rating: int
 	Comment: str?
+```
 
 Ответ:
 * 201 -- Результат: Review
@@ -272,9 +318,13 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 
 Только для админа.
 
-Запрос: PickupPointNew
+Запрос:
+
+```
+PickupPointNew
 	Name: str
 	Address: str
+```
 
 Ответ:
 * 201 -- Результат: PickupPoint
@@ -284,10 +334,14 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 
 Только для админа.
 
-Запрос: PickupPointPatch
+Запрос:
+
+```
+PickupPointPatch
 	?Name: str
 	?Address: str
 	?IsActive: bool
+```
 
 Ответ:
 * 200 -- Результат: PickupPoint
@@ -304,8 +358,12 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 
 Только для админа.
 
-Запрос: CategoryNew
+Запрос:
+
+```
+CategoryNew
 	Name: str
+```
 
 Ответ:
 * 200 -- Результат: Category
@@ -315,8 +373,12 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 
 Только для админа.
 
-Запрос: CategoryPatch
+Запрос:
+
+```
+CategoryPatch
 	name: str
+```
 
 ### Избранное
 
@@ -332,8 +394,12 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 
 Здесь используется POST, а не PATCH, потому что здесь создаётся ресурс по пути `/api/user/<user-id>/favorite/<product-id>` (можно и PATCH, правильного ответа, наверное, нет) 
 
-Запрос: FavoriteNew
+Запрос:
+
+```
+FavoriteNew
 	Product: int
+```
 
 Ответ:
 * 204
@@ -357,9 +423,13 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 
 #### POST `/api/user/<user-id>/cart`
 
-Запрос: CartLineNew
+Запрос:
+
+```
+CartLineNew
 	Product: int
 	Count: int
+```
 
 Ответ:
 * 204
