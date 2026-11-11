@@ -1,15 +1,15 @@
 # Спецификация API
 
-## Список структур
+## Список некоторых структур
 
 * Product
 * Review
 * User
 * Order
+* OrderLineNew
+* OrderLine
 * PickupPoint
 * Category
-
-Схема совпадает со схемой соответствующих таблиц в базе данных, но все внешние ключи разыменовываются, в том числе при связях "многие ко многим" (но только в нужных случаях).
 
 Из отсутствия поля не следует его равенство null.
 
@@ -56,6 +56,18 @@ DeliveryMethod: str
 DeliveryAddress: str?
 PickupPoint: PickupPoint?
 Status: str
+Products: list[OrderLine]
+
+### OrderLineNew
+
+Product: Product
+Count: int
+
+### OrderLine
+
+Product: Product
+Count: int
+Price: str // см. выше
 
 ### PickupPoint
 
@@ -201,7 +213,7 @@ GET-параметры:
 
 Запрос: OrderNew
 	FromCart: bool
-	Products: list[int]
+	Products: list[OrderLineNew]
 	DeliveryMethod: str
 	DeliveryAddress: str?
 	PickupPoint: PickupPoint?
@@ -310,13 +322,15 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 
 Админ может работать с избранным любого пользователя, пользователь может работать только со своим избранным, гость не может работать ни с чем.
 
-#### GET /api/favorite/<user-id>
+#### GET /api/user/<user-id>/favorite
 
 Ответ:
 * 200 -- Результат: list[Product]
 * 400, 403, 404
 
-#### POST /api/favorite/<user-id>
+#### POST /api/user/<user-id>/favorite
+
+Здесь используется POST, а не PATCH, потому что здесь создаётся ресурс по пути `/api/user/<user-id>/favorite/<product-id>` (можно и PATCH, правильного ответа, наверное, нет) 
 
 Запрос: FavoriteNew
 	Product: int
@@ -325,7 +339,31 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 * 204
 * 400, 403, 404
 
-#### DELETE /api/favorite/<user-id>/<product-id>
+#### DELETE /api/user/<user-id>/favorite/<product-id>
+
+Ответ:
+* 204
+* 400, 403, 404
+
+### Корзина
+
+Админ может работать с корзиной любого пользователя, пользователь может работать только со своей корзиной, гость не может работать ни с чем.
+
+#### GET /api/user/<user-id>/cart
+
+Ответ:
+* 200 -- Результат: list[OrderLineNew]
+* 400, 403, 404
+
+#### POST /api/user/<user-id>/cart
+
+Запрос: OrderLineNew
+
+Ответ:
+* 204
+* 400, 403, 404
+
+#### DELETE /api/user/<user-id>/cart/<product-id>
 
 Ответ:
 * 204
