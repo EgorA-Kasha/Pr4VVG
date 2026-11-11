@@ -2,12 +2,12 @@ namespace Pr4VVG_API.DTOs;
 
 public record struct Role(string Name);
 
-public struct User
+public struct User(Models.User user)
 {
-    public int Id;
-    public string Login;
-    public Role Role;
-    public DateTime CreatedAt;
+    public int Id = user.Id;
+    public string Login = user.Login;
+    public Role Role = new(user.Role.Name);
+    public DateTime CreatedAt = user.CreatedAt;
 }
 
 public struct UserLoginRegister
