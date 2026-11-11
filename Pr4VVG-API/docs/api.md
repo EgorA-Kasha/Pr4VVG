@@ -25,7 +25,7 @@ Description: string?
 Category: Category
 ImagePath: str
 StockQuantity: int
-ItemsPerPackage: int
+ItemsPerPackage?: int
 IsAvailable: bool
 AverageRating: float
 RatingsCount: int
@@ -190,7 +190,7 @@ ProductNew
 	Description: string?
 	Category: int
 	ImagePath: str
-	ItemsPerPackage: int
+	ItemsPerPackage?: int
 ```
 
 Ответы:
@@ -210,7 +210,7 @@ ProductPatch
 	?Category: int
 	?ImagePath: str
 	?StockQuantity: int
-	?ItemsPerPackage: int
+	?ItemsPerPackage?: int
 	?IsAvailable: bool
 ```
 
