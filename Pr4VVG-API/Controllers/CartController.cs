@@ -6,7 +6,7 @@ using System.Security.Claims;
 namespace Pr4VVG_API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/user/{userId:int}/cart")]
     [Authorize]
     public class CartController : ControllerBase
     {
@@ -14,48 +14,50 @@ namespace Pr4VVG_API.Controllers
 
         public CartController(CartService service) => _service = service;
 
-        private bool TryGetUserId(out int userId)
+        private ObjectResult? Authorize(int claimedUserId)
         {
-            userId = 0;
-            var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            return !string.IsNullOrEmpty(claim) && int.TryParse(claim, out userId);
+            //var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            //return !string.IsNullOrEmpty(claim) && int.TryParse(claim, out userId);
+            Models.User? user = null; // fixme
+            if (user == null)
+                return Unauthorized(new { message = "Этот метод доступен только авторизованным пользователям" });
+            if (user.Id != claimedUserId && user.Role.Id != Constants.Roles.Admin)
+                return Unauthorized(new { message = "Пользователь может просматривать только свою корзину" });
+            return null; // Успех
         }
-        [HttpGet]
-        public async Task<IActionResult> GetMyCart()
-        {
-            if (!TryGetUserId(out int userId))
-                return Unauthorized(new { message = "Не удалось определить пользователя. Неверный токен." });
 
-            var myCart = await _service.GetAllByUserIdAsync(userId);
+        [HttpGet]
+        public async Task<IActionResult> GetMyCart([FromRoute] int userId)
+        {
+            var authorizationError = Authorize(userId);
+            if (authorizationError != null)
+                return authorizationError;
+            var myCart = await _service.GetCartByUserIdAsync(userId);
             return Ok(myCart);
         }
-        [HttpPost("{productId:int}")]
-        public async Task<IActionResult> Add(int productId)
-        {
-            if (!TryGetUserId(out int userId))
-                return Unauthorized(new { message = "Не удалось определить пользователя." });
 
-            var item = await _service.AddCartItemAsync(userId, productId);
-            if (item is null)
-                return NotFound(new { message = $"Товар с id={productId} не найден." });
-
-            return Ok(item);
-        }
-        [HttpPatch("{cartItemId:int}/minus")]
-        public async Task<IActionResult> Minus(int cartItemId)
+        [HttpDelete("{productId:int}")]
+        public async Task<IActionResult> Delete([FromRoute] int userId, int productId)
         {
-            var ok = await _service.MinusCartItemAsync(cartItemId);
+            var authorizationError = Authorize(userId);
+            if (authorizationError != null)
+                return authorizationError;
+            var ok = await _service.SetCartProductQuantityAsync(userId, productId, 0);
             return ok
                 ? NoContent()
-                : NotFound(new { message = $"Позиция корзины с id={cartItemId} не найдена." });
+                : throw new NotImplementedException("SetCartProductQuantityAsync не возвращает ошибку при таких вводных");
         }
-        [HttpDelete("{cartItemId:int}")]
-        public async Task<IActionResult> Delete(int cartItemId)
+        
+        [HttpPut("{productId:int}")]
+        public async Task<IActionResult> Put([FromRoute] int userId, int productId, DTOs.CartLineNew cartLine)
         {
-            var ok = await _service.DeleteCartItemAsync(cartItemId);
+            var authorizationError = Authorize(userId);
+            if (authorizationError != null)
+                return authorizationError;
+            var ok = await _service.SetCartProductQuantityAsync(userId, productId, cartLine.Count);
             return ok
                 ? NoContent()
-                : NotFound(new { message = $"Позиция корзины с id={cartItemId} не найдена." });
+                : BadRequest("Указанного товара не существует");
         }
     }
 }
