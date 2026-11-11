@@ -6,7 +6,7 @@
 * Review
 * User
 * Order
-* OrderLineNew
+* CartLine
 * OrderLine
 * PickupPoint
 * Category
@@ -58,7 +58,7 @@ PickupPoint: PickupPoint?
 Status: str
 Products: list[OrderLine]
 
-### OrderLineNew
+### CartLine
 
 Product: Product
 Count: int
@@ -213,10 +213,10 @@ GET-параметры:
 
 Запрос: OrderNew
 	FromCart: bool
-	Products: list[OrderLineNew]
+	Products: list[CartLine]
 	DeliveryMethod: str
 	DeliveryAddress: str?
-	PickupPoint: PickupPoint?
+	PickupPoint: int?
 
 Если задан FromCart, то Products должен быть пустым, а если не задан, то непустым, иначе 400.
 Если задан FromCart, список товаров берётся из корзины пользователя (которая не должна быть пустой, иначе 400); содержимое корзины при успешном создании заказа опустошается.
@@ -352,12 +352,14 @@ DeliveryMethod должен быть доступен для заказа. Deliv
 #### GET /api/user/<user-id>/cart
 
 Ответ:
-* 200 -- Результат: list[OrderLineNew]
+* 200 -- Результат: list[CartLine]
 * 400, 403, 404
 
 #### POST /api/user/<user-id>/cart
 
-Запрос: OrderLineNew
+Запрос: CartLineNew
+	Product: int
+	Count: int
 
 Ответ:
 * 204
