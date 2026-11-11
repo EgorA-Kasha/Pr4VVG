@@ -8,7 +8,6 @@ public struct CartLine
 
 public struct CartLineNew
 {
-    public int Product;
     public int Count;
 }
 
