@@ -9,3 +9,14 @@ public struct User
     public Role Role;
     public DateTime CreatedAt;
 }
+
+public struct UserLoginRegister
+{
+    public string Login;
+    public string Password;
+}
+
+public struct FavoriteNew
+{
+    public int ProductId;
+}

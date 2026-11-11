@@ -8,3 +8,10 @@ public struct Review
     public string? Comment;
     public DateTime CreatedAt;
 }
+
+public struct ReviewNew
+{
+    public int Product;
+    public int Rating;
+    public string? Comment;
+}
