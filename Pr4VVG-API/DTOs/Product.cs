@@ -25,7 +25,7 @@ public struct Product
     public Category Category;
     public string ImagePath;
     public int StockQuantity;
-    public int ItemsPerPackage;
+    public int? ItemsPerPackage;
     public bool IsAvailable;
     public double AverageRating;
     public int RatingsCount;
@@ -39,7 +39,7 @@ public struct ProductNew
     public string? Description;
     public int Category;
     public string ImagePath;
-    public int ItemsPerPackage;
+    public int? ItemsPerPackage;
 }
 
 // todo ProductPatch
