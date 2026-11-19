@@ -185,5 +185,17 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
+  <ItemGroup />
+  <ItemGroup>
+    <Resource Include="Resources\bt_air.jpg" />
+    <Resource Include="Resources\dish_soap.jpg" />
+    <Resource Include="Resources\napkins.jpg" />
+    <Resource Include="Resources\smartphone_x100.jpg" />
+    <Resource Include="Resources\sql_book.jpg" />
+    <Resource Include="Resources\tshirt.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\syr_kolbasnyy_kopchenyy_250_gr.jpg" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
