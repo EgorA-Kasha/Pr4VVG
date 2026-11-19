@@ -37,7 +37,7 @@ namespace Pr4VVG_API.Controllers
         }
 
         [HttpDelete("{productId:int}")]
-        public async Task<IActionResult> Delete([FromRoute] int userId, int productId)
+        public async Task<IActionResult> Delete([FromRoute] int userId, [FromRoute] int productId)
         {
             var authorizationError = Authorize(userId);
             if (authorizationError != null)
@@ -49,7 +49,7 @@ namespace Pr4VVG_API.Controllers
         }
         
         [HttpPut("{productId:int}")]
-        public async Task<IActionResult> Put([FromRoute] int userId, int productId, DTOs.CartLineNew cartLine)
+        public async Task<IActionResult> Put([FromRoute] int userId, [FromRoute] int productId, DTOs.CartLineNew cartLine)
         {
             var authorizationError = Authorize(userId);
             if (authorizationError != null)
