@@ -18,12 +18,12 @@ public struct OrderLine
     public decimal Price;
 }
 
-public struct PickupPoint
+public struct PickupPoint(Models.PickupPoint pickupPoint)
 {
-    public int Id;
-    public string Name;
-    public string Address;
-    public bool IsActive;
+    public int Id = pickupPoint.Id;
+    public string Name = pickupPoint.Name;
+    public string Address = pickupPoint.Address;
+    public bool IsActive = pickupPoint.IsActive;
 }
 
 public struct PickupPointNew
