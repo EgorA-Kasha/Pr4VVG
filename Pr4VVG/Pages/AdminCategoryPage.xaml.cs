@@ -16,11 +16,11 @@ using System.Windows.Shapes;
 namespace Pr4VVG.Pages
 {
     /// <summary>
-    /// Логика взаимодействия для AdminReviewsPage.xaml
+    /// Логика взаимодействия для AdminCategoryPage.xaml
     /// </summary>
-    public partial class AdminReviewsPage : Page
+    public partial class AdminCategoryPage : Page
     {
-        public AdminReviewsPage()
+        public AdminCategoryPage()
         {
             InitializeComponent();
         }

@@ -6,9 +6,16 @@
       xmlns:local="clr-namespace:Pr4VVG.Pages"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="AdminPage">
+      Title="Панель админа">
 
     <Grid>
-        
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock Text="Панель админа" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,30"/>
+
+            <Button Content="Товары" Width="250" Height="45" Margin="0,0,0,15" FontSize="16"/>
+            <Button Content="Заказы" Width="250" Height="45" Margin="0,0,0,15" FontSize="16"/>
+            <Button Content="Пункты выдачи (ПВЗ)" Width="250" Height="45" Margin="0,0,0,15" FontSize="16"/>
+            <Button Content="Категории" Width="250" Height="45" Margin="0,0,0,15" FontSize="16"/>
+        </StackPanel>
     </Grid>
 </Page>

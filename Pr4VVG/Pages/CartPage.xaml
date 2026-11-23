@@ -6,9 +6,68 @@
       xmlns:local="clr-namespace:Pr4VVG.Pages"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="CartPage">
+      Title="Корзина">
 
-    <Grid>
-        
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="300"/>
+        </Grid.ColumnDefinitions>
+
+        <Grid Grid.Column="0" Margin="0,0,20,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <TextBlock Text="Корзина" FontSize="22" FontWeight="Bold" Margin="0,0,0,10"/>
+
+            <ListView Grid.Row="1" BorderThickness="0">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,5" Height="80">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="80"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="120"/>
+                                <ColumnDefinition Width="50"/>
+                            </Grid.ColumnDefinitions>
+                            <Image Grid.Column="0" Source="{Binding Product.ImagePath}" Stretch="Uniform"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Product.Name}" VerticalAlignment="Center" FontSize="16"/>
+                            <TextBlock Grid.Column="2" Text="{Binding Product.Price, StringFormat={}{0} руб.}" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="-" Width="25"/>
+                                <TextBlock Text="{Binding Count}" Width="40" TextAlignment="Center" VerticalAlignment="Center"/>
+                                <Button Content="+" Width="25"/>
+                            </StackPanel>
+                            <Button Grid.Column="4" Content="X" Width="30" Height="30"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+        </Grid>
+
+        <Border Grid.Column="1" BorderBrush="LightGray" BorderThickness="1" Padding="15">
+            <StackPanel>
+                <TextBlock Text="Оформление заказа" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+
+                <TextBlock Text="Способ получения:" Margin="0,0,0,5"/>
+                <ComboBox Margin="0,0,0,15" Height="30">
+                    <ComboBoxItem Content="Самовывоз (ПВЗ)"/>
+                    <ComboBoxItem Content="Доставка по адресу"/>
+                </ComboBox>
+
+                <TextBlock Text="Пункт выдачи (ПВЗ):" Margin="0,0,0,5"/>
+                <ComboBox Margin="0,0,0,10" Height="30" DisplayMemberPath="Address" SelectedValuePath="Id"/>
+
+                <TextBlock Text="Или адрес доставки:" Margin="0,0,0,5"/>
+                <TextBox Height="60" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,15"/>
+
+                <TextBlock Text="Сумма заказа:" FontSize="16" FontWeight="Bold"/>
+                <TextBlock Text="{Binding TotalPrice, StringFormat={}{0} руб.}" FontSize="20" FontWeight="Bold" Margin="0,5,0,15"/>
+
+                <Button Content="Оформить заказ" Height="40" FontSize="16"/>
+            </StackPanel>
+        </Border>
     </Grid>
 </Page>

@@ -6,9 +6,44 @@
       xmlns:local="clr-namespace:Pr4VVG.Pages"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="OrdersHistoryPage">
+      Title="История заказов">
 
-    <Grid>
-        
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,10">
+            <TextBlock Text="Мои заказы" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock Text="Сортировка:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <ComboBox Width="150">
+                    <ComboBoxItem Content="Сначала новые" IsSelected="True"/>
+                    <ComboBoxItem Content="Сначала старые"/>
+                </ComboBox>
+            </StackPanel>
+        </DockPanel>
+
+        <ListView Grid.Row="1" BorderThickness="0">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="0,5" Height="50">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="100"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding Id, StringFormat=№{0}}" VerticalAlignment="Center" FontWeight="Bold"/>
+                        <TextBlock Grid.Column="1" Text="{Binding CreatedAt, StringFormat={}{0:dd.MM.yyyy}}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Status.Name}" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Text="{Binding TotalPrice, StringFormat={}{0} руб.}" VerticalAlignment="Center"/>
+                        <Button Grid.Column="4" Content="Подробнее" Width="90"/>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
     </Grid>
 </Page>
