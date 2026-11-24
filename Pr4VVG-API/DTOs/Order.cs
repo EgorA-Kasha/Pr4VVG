@@ -11,11 +11,11 @@ public struct CartLineNew
     public int Count;
 }
 
-public struct OrderLine
+public struct OrderLine(Models.OrderItem item)
 {
-    public Product Product;
-    public int Count;
-    public decimal Price;
+    public Product Product = new(item.Product);
+    public int Count = item.Quantity;
+    public decimal Price = item.UnitPrice;
 }
 
 public struct PickupPoint(Models.PickupPoint pickupPoint)
@@ -45,17 +45,17 @@ public record struct OrderStatus(string Name);
 
 public record struct DeliveryMethod(string Name);
 
-public struct Order
+public struct Order(Models.Order order)
 {
-    public int Id;
-    public User User;
-    public DateTime CreatedAt;
-    public decimal TotalPrice;
-    public DeliveryMethod DeliveryMethod;
-    public string? DeliveryAddress;
-    public PickupPoint? PickupPoint;
-    public OrderStatus Status;
-    public IList<OrderLine> Products;
+    public int Id = order.Id;
+    public User User = new(order.User);
+    public DateTime CreatedAt = order.CreatedAt;
+    public decimal TotalPrice = (decimal)order.TotalPrice;
+    public DeliveryMethod DeliveryMethod = new(order.DeliveryMethod.Name);
+    public string? DeliveryAddress = order.DeliveryAddress;
+    public PickupPoint? PickupPoint = order.PickupPoint != null ? new PickupPoint(order.PickupPoint) : null;
+    public OrderStatus Status = new(order.Status.Name);
+    public IList<OrderLine> Products = order.OrderItems.Select(i => new OrderLine(i)).ToList();
 }
 
 public struct OrderNew
