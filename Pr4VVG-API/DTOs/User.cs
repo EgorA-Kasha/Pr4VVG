@@ -16,6 +16,11 @@ public struct UserLoginRegister
     public string Password;
 }
 
+public struct UserLoginAnswer
+{
+    public string Token;
+}
+
 public struct FavoriteNew
 {
     public int ProductId;
