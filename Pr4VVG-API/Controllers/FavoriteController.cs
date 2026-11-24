@@ -35,7 +35,7 @@ public class FavoriteController : ControllerBase
         var ok = await _service.RemoveFromFavoritesAsync(userId, productId);
         return ok
             ? NoContent()
-            : throw new Exception("Что-то с базой"); // fixme Нормальную обработку надо сделать
+            : NotFound("Указанного пользователя не существует");
     }
 
     [HttpPost]
@@ -44,9 +44,12 @@ public class FavoriteController : ControllerBase
         var authorizationError = this.AuthorizeUserOrAdmin(userId);
         if (authorizationError != null)
             return authorizationError;
-        var ok = await _service.AddToFavoritesAsync(userId, favoriteNew.ProductId);
-        return ok
-            ? NoContent()
-            : BadRequest("Указанного товара не существует"); // fixme А может быть и что-то другое
+        return await _service.AddToFavoritesAsync(userId, favoriteNew.ProductId) switch
+        {
+            FavoriteAddResult.Success => NoContent(),
+            FavoriteAddResult.UserNotFound => NotFound("Указанного пользователя не существует"),
+            FavoriteAddResult.ProductNotFound => NotFound("Указанного товара не существует"),
+            _ => throw new InvalidOperationException()
+        };
     }
 }

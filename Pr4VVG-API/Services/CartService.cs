@@ -1,17 +1,33 @@
-﻿using Microsoft.EntityFrameworkCore;
+using EntityFramework.Exceptions.Common;
+using Microsoft.EntityFrameworkCore;
 using Product = Pr4VVG_API.DTOs.Product;
 
 namespace Pr4VVG_API.Services
 {
+    public enum CartUpdateResult
+    {
+        Success,
+        UserNotFound,
+        ProductNotFound
+    }
+
     public class CartService
     {
         private readonly Models.MarketplaceContext _context;
+
+        public CartService(Models.MarketplaceContext context) => _context = context;
+
         public async Task<List<DTOs.CartLine>> GetCartByUserIdAsync(int userId)
         {
             return await _context.CartItems
                 .AsNoTracking()
                 .Where(a => a.UserId == userId)
                 .Include(a => a.Product)
+                    .ThenInclude(p => p.Category)
+                .Include(a => a.Product)
+                    .ThenInclude(p => p.Reviews)
+                        .ThenInclude(r => r.User)
+                            .ThenInclude(u => u.Role)
                 .Select(i => new DTOs.CartLine
                 {
                     Count = i.Quantity,
@@ -20,33 +36,49 @@ namespace Pr4VVG_API.Services
                 .ToListAsync();
         }
 
-        public async Task<bool> SetCartProductQuantityAsync(int userId, int productId, int quantity)
+        public async Task<CartUpdateResult> SetCartProductQuantityAsync(int userId, int productId, int quantity)
         {
             var item = await _context.CartItems
                 .FirstOrDefaultAsync(a => a.UserId == userId && a.ProductId == productId);
 
-            if (quantity <= 1)
+            if (quantity <= 0)
             {
                 if (item is not null)
+                {
                     _context.CartItems.Remove(item);
+                    await _context.SaveChangesAsync();
+                }
+                else if (!await _context.Users.AnyAsync(u => u.Id == userId))
+                {
+                    return CartUpdateResult.UserNotFound;
+                }
+
+                return CartUpdateResult.Success;
+            }
+
+            if (item is null)
+            {
+                item = new Models.CartItem { UserId = userId, ProductId = productId, Quantity = quantity };
+                _context.CartItems.Add(item);
             }
             else
             {
-                if (item is null)
-                {
-                    var productExists = await _context.Products.AnyAsync(p => p.Id == productId);
-                    if (!productExists)
-                        return false;
-                    item = new Models.CartItem { UserId = userId, ProductId = productId, Quantity = quantity };
-                    await _context.CartItems.AddAsync(item);
-                }
-                else
-                {
-                    item.Quantity = quantity;
-                }
+                item.Quantity = quantity;
             }
-            await _context.SaveChangesAsync();
-            return true;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+                return CartUpdateResult.Success;
+            }
+            catch (ReferenceConstraintException ex)
+            {
+                if (ex.ConstraintName == "FK_Cart_User" ||
+                    !await _context.Users.AnyAsync(u => u.Id == userId))
+                    return CartUpdateResult.UserNotFound;
+
+                return CartUpdateResult.ProductNotFound;
+            }
         }
     }
 }

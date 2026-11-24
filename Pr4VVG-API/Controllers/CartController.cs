@@ -29,10 +29,13 @@ namespace Pr4VVG_API.Controllers
             var authorizationError = this.AuthorizeUserOrAdmin(userId);
             if (authorizationError != null)
                 return authorizationError;
-            var ok = await _service.SetCartProductQuantityAsync(userId, productId, 0);
-            return ok
-                ? NoContent()
-                : throw new NotImplementedException("SetCartProductQuantityAsync не возвращает ошибку при таких вводных");
+            return await _service.SetCartProductQuantityAsync(userId, productId, 0) switch
+            {
+                CartUpdateResult.Success => NoContent(),
+                CartUpdateResult.UserNotFound => NotFound("Указанного пользователя не существует"),
+                CartUpdateResult.ProductNotFound => NotFound("Указанного товара не существует"),
+                _ => throw new InvalidOperationException()
+            };
         }
         
         [HttpPut("{productId:int}")]
@@ -41,10 +44,15 @@ namespace Pr4VVG_API.Controllers
             var authorizationError = this.AuthorizeUserOrAdmin(userId);
             if (authorizationError != null)
                 return authorizationError;
-            var ok = await _service.SetCartProductQuantityAsync(userId, productId, cartLine.Count);
-            return ok
-                ? NoContent()
-                : BadRequest("Указанного товара не существует");
+            if (cartLine.Count < 0)
+                return BadRequest("Количество товара не может быть отрицательным");
+            return await _service.SetCartProductQuantityAsync(userId, productId, cartLine.Count) switch
+            {
+                CartUpdateResult.Success => NoContent(),
+                CartUpdateResult.UserNotFound => NotFound("Указанного пользователя не существует"),
+                CartUpdateResult.ProductNotFound => NotFound("Указанного товара не существует"),
+                _ => throw new InvalidOperationException()
+            };
         }
     }
 }

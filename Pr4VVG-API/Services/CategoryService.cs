@@ -6,6 +6,8 @@ namespace Pr4VVG_API.Services
     {
         private readonly Models.MarketplaceContext _context;
 
+        public CategoryService(Models.MarketplaceContext context) => _context = context;
+
         public async Task<List<DTOs.Category>> GetCategories()
         {
             return await _context.Categories

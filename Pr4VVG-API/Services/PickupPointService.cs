@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 
 namespace Pr4VVG_API.Services
@@ -6,6 +6,8 @@ namespace Pr4VVG_API.Services
     public class PickupPointService
     {
         private readonly Models.MarketplaceContext _context;
+
+        public PickupPointService(Models.MarketplaceContext context) => _context = context;
 
         public async Task<List<DTOs.PickupPoint>> GetPickupPoints()
         {

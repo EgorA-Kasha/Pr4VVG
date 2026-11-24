@@ -1,19 +1,30 @@
+using EntityFramework.Exceptions.SqlServer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using Pr4VVG_API.Models;
 using Pr4VVG_API.Services;
 using System.Text.Json.Serialization;
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
+    options.SerializerOptions.IncludeFields = true;
     options.SerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
 });
-builder.Services.AddDbContext<MarketplaceContext>(options =>options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContext<MarketplaceContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+        .UseExceptionProcessor());
 builder.Services.AddScoped<ProductsService>();
 builder.Services.AddScoped<OrderService>();
-builder.Services.AddScoped<CartService>(); 
+builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<FavoriteService>();
-builder.Services.AddControllers();
+builder.Services.AddScoped<CategoryService>();
+builder.Services.AddScoped<PickupPointService>();
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.IncludeFields = true;
+    options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -24,7 +35,7 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description = "Введите JWT-токен"
+        Description = "Р’РІРµРґРёС‚Рµ JWT-С‚РѕРєРµРЅ"
     });
 
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
