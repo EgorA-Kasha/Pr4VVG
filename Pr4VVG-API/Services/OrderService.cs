@@ -49,8 +49,11 @@ public class OrderService
         if (!request.FromCart && !hasProducts)
             return (null, "Список товаров не может быть пустым");
 
+        if (string.IsNullOrWhiteSpace(request.DeliveryMethod))
+            return (null, "Указанный способ доставки не существует");
+
         var deliveryMethod = await _context.DeliveryMethods
-            .FirstOrDefaultAsync(d => d.Name == request.DeliveryMethod.Name);
+            .FirstOrDefaultAsync(d => d.Name == request.DeliveryMethod);
         if (deliveryMethod == null)
             return (null, "Указанный способ доставки не существует");
 

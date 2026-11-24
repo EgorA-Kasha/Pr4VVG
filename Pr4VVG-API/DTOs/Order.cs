@@ -41,20 +41,16 @@ public struct PickupPointPatch
     public Optional<bool> IsActive;
 }
 
-public record struct OrderStatus(string Name);
-
-public record struct DeliveryMethod(string Name);
-
 public struct Order(Models.Order order)
 {
     public int Id = order.Id;
     public User User = new(order.User);
     public DateTime CreatedAt = order.CreatedAt;
     public decimal TotalPrice = (decimal)order.TotalPrice;
-    public DeliveryMethod DeliveryMethod = new(order.DeliveryMethod.Name);
+    public string DeliveryMethod = order.DeliveryMethod.Name;
     public string? DeliveryAddress = order.DeliveryAddress;
     public PickupPoint? PickupPoint = order.PickupPoint != null ? new PickupPoint(order.PickupPoint) : null;
-    public OrderStatus Status = new(order.Status.Name);
+    public string Status = order.Status.Name;
     public IList<OrderLine> Products = order.OrderItems.Select(i => new OrderLine(i)).ToList();
 }
 
@@ -62,7 +58,7 @@ public struct OrderNew
 {
     public bool FromCart;
     public IList<CartLine> Products;
-    public DeliveryMethod DeliveryMethod;
+    public string DeliveryMethod;
     public string? DeliveryAddress;
     public int? PickupPoint;
 }
