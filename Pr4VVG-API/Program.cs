@@ -20,6 +20,7 @@ builder.Services.AddScoped<CartService>();
 builder.Services.AddScoped<FavoriteService>();
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<PickupPointService>();
+builder.Services.AddScoped<ReviewService>();
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.IncludeFields = true;
