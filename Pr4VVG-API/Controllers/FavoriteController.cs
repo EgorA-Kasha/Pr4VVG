@@ -1,8 +1,6 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Pr4VVG_API.Constants;
 using Pr4VVG_API.Services;
-using User = Pr4VVG_API.Models.User;
 
 namespace Pr4VVG_API.Controllers;
 
@@ -18,23 +16,10 @@ public class FavoriteController : ControllerBase
         _service = service;
     }
 
-    private ObjectResult? Authorize(int claimedUserId)
-    {
-        //var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        //return !string.IsNullOrEmpty(claim) && int.TryParse(claim, out userId);
-        User? user = null; // fixme; см. также CartController
-        if (user == null)
-            return Unauthorized(new { message = "Этот метод доступен только авторизованным пользователям" });
-        if (user.Id != claimedUserId && user.Role.Id != Roles.Admin)
-            return Unauthorized(new { message = "Пользователь может работать только со своим избранным" });
-        return null; // Успех
-        // todo Наверное стоит вынести это за пределы контроллеров:
-    }
-
     [HttpGet]
     public async Task<IActionResult> GetMyFavorites([FromRoute] int userId)
     {
-        var authorizationError = Authorize(userId);
+        var authorizationError = this.AuthorizeUserOrAdmin(userId);
         if (authorizationError != null)
             return authorizationError;
         var myFavorites = await _service.GetFavoritesByUserIdAsync(userId);
@@ -44,7 +29,7 @@ public class FavoriteController : ControllerBase
     [HttpDelete("{productId:int}")]
     public async Task<IActionResult> Delete([FromRoute] int userId, [FromRoute] int productId)
     {
-        var authorizationError = Authorize(userId);
+        var authorizationError = this.AuthorizeUserOrAdmin(userId);
         if (authorizationError != null)
             return authorizationError;
         var ok = await _service.RemoveFromFavoritesAsync(userId, productId);
@@ -56,7 +41,7 @@ public class FavoriteController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> AddToFavorites([FromRoute] int userId, DTOs.FavoriteNew favoriteNew)
     {
-        var authorizationError = Authorize(userId);
+        var authorizationError = this.AuthorizeUserOrAdmin(userId);
         if (authorizationError != null)
             return authorizationError;
         var ok = await _service.AddToFavoritesAsync(userId, favoriteNew.ProductId);
