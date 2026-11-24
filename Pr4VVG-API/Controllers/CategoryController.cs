@@ -27,8 +27,16 @@ public class CategoryController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> CreateCategory(DTOs.CategoryNew categoryNew)
     {
-        var category = await _service.CreateCategory(categoryNew.Name);
-        return Ok(category);
+        if (string.IsNullOrWhiteSpace(categoryNew.Name))
+            return BadRequest("Название категории не может быть пустым");
+
+        var (category, error) = await _service.CreateCategory(categoryNew.Name);
+        return error switch
+        {
+            CategoryMutationError.None => Ok(category!.Value),
+            CategoryMutationError.DuplicateName => BadRequest("Категория с таким названием уже существует"),
+            _ => throw new InvalidOperationException()
+        };
     }
 
     [HttpPatch]
@@ -36,9 +44,16 @@ public class CategoryController : ControllerBase
     [Route("{categoryId:int}")]
     public async Task<IActionResult> RenameCategory([FromRoute] int categoryId, DTOs.CategoryPatch categoryPatch)
     {
-        var ok = await _service.RenameCategory(categoryId, categoryPatch.Name);
-        return ok
-            ? NoContent()
-            : NotFound("Указанной категории не существует");
+        if (string.IsNullOrWhiteSpace(categoryPatch.Name))
+            return BadRequest("Название категории не может быть пустым");
+
+        var (category, error) = await _service.RenameCategory(categoryId, categoryPatch.Name);
+        return error switch
+        {
+            CategoryMutationError.None => Ok(category!.Value),
+            CategoryMutationError.NotFound => NotFound("Указанной категории не существует"),
+            CategoryMutationError.DuplicateName => BadRequest("Категория с таким названием уже существует"),
+            _ => throw new InvalidOperationException()
+        };
     }
 }

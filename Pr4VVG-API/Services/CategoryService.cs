@@ -1,7 +1,15 @@
+using EntityFramework.Exceptions.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace Pr4VVG_API.Services
 {
+    public enum CategoryMutationError
+    {
+        None,
+        NotFound,
+        DuplicateName
+    }
+
     public class CategoryService
     {
         private readonly Models.MarketplaceContext _context;
@@ -16,22 +24,39 @@ namespace Pr4VVG_API.Services
                 .ToListAsync();
         }
 
-        public async Task<DTOs.Category> CreateCategory(string categoryName)
+        public async Task<(DTOs.Category? Category, CategoryMutationError Error)> CreateCategory(string categoryName)
         {
             var category = new Models.Category { Name = categoryName };
             _context.Categories.Add(category);
-            await _context.SaveChangesAsync();
-            return new DTOs.Category(category);
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (UniqueConstraintException)
+            {
+                return (null, CategoryMutationError.DuplicateName);
+            }
+
+            return (new DTOs.Category(category), CategoryMutationError.None);
         }
 
-        public async Task<bool> RenameCategory(int categoryId, string newName)
+        public async Task<(DTOs.Category? Category, CategoryMutationError Error)> RenameCategory(int categoryId, string newName)
         {
             var category = await _context.Categories.Where(x => x.Id == categoryId).FirstOrDefaultAsync();
             if (category == null)
-                return false;
+                return (null, CategoryMutationError.NotFound);
+
             category.Name = newName;
-            await _context.SaveChangesAsync();
-            return true;
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (UniqueConstraintException)
+            {
+                return (null, CategoryMutationError.DuplicateName);
+            }
+
+            return (new DTOs.Category(category), CategoryMutationError.None);
         }
     }
 }
