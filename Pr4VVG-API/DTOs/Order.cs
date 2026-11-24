@@ -32,7 +32,14 @@ public struct PickupPointNew
     public string Address;
 }
 
-// todo PickupPointPatch
+public struct PickupPointPatch
+{
+    [NotNullIfSpecified]
+    public Optional<string> Name;
+    [NotNullIfSpecified]
+    public Optional<string> Address;
+    public Optional<bool> IsActive;
+}
 
 public record struct OrderStatus(string Name);
 
@@ -60,4 +67,8 @@ public struct OrderNew
     public int? PickupPoint;
 }
 
-// todo OrderPatch
+public struct OrderPatch
+{
+    [NotNullIfSpecified]
+    public Optional<string> Status;
+}
