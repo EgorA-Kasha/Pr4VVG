@@ -23,5 +23,5 @@ public struct UserLoginAnswer
 
 public struct FavoriteNew
 {
-    public int ProductId;
+    public int Product;
 }

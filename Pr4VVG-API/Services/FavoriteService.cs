@@ -33,6 +33,11 @@ namespace Pr4VVG_API.Services
 
         public async Task<FavoriteAddResult> AddToFavoritesAsync(int userId, int productId)
         {
+            if (userId <= 0)
+                return FavoriteAddResult.UserNotFound;
+            if (productId <= 0)
+                return FavoriteAddResult.ProductNotFound;
+
             if (await _context.Favorites.AnyAsync(a => a.UserId == userId && a.ProductId == productId))
                 return FavoriteAddResult.Success;
 

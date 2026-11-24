@@ -44,7 +44,7 @@ public class FavoriteController : ControllerBase
         var authorizationError = this.AuthorizeUserOrAdmin(userId);
         if (authorizationError != null)
             return authorizationError;
-        return await _service.AddToFavoritesAsync(userId, favoriteNew.ProductId) switch
+        return await _service.AddToFavoritesAsync(userId, favoriteNew.Product) switch
         {
             FavoriteAddResult.Success => NoContent(),
             FavoriteAddResult.UserNotFound => NotFound("Указанного пользователя не существует"),
