@@ -21,9 +21,15 @@ public class ProductController : ControllerBase
         [FromQuery(Name = "category")] int? category,
         [FromQuery(Name = "all")] bool? all)
     {
-        if (all == true && !User.IsAdmin())
-            return StatusCode(StatusCodes.Status403Forbidden,
-                new { message = "Просмотр скрытых товаров доступен только администраторам" });
+        if (all == true)
+        {
+            if (!this.TryGetUserId(out _))
+                return Unauthorized(new { message = "Этот метод доступен только авторизованным пользователям" });
+
+            if (!User.IsAdmin())
+                return StatusCode(StatusCodes.Status403Forbidden,
+                    new { message = "Просмотр скрытых товаров доступен только администраторам" });
+        }
 
         var products = await _service.GetProductsAsync(nameContains, priceGe, priceLe, category, all == true);
         return Ok(products);
