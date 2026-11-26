@@ -11,19 +11,19 @@ public struct CartLineNew
     public int Count;
 }
 
-public struct OrderLine
+public struct OrderLine(Models.OrderItem item)
 {
-    public Product Product;
-    public int Count;
-    public decimal Price;
+    public Product Product = new(item.Product);
+    public int Count = item.Quantity;
+    public decimal Price = item.UnitPrice;
 }
 
-public struct PickupPoint
+public struct PickupPoint(Models.PickupPoint pickupPoint)
 {
-    public int Id;
-    public string Name;
-    public string Address;
-    public bool IsActive;
+    public int Id = pickupPoint.Id;
+    public string Name = pickupPoint.Name;
+    public string Address = pickupPoint.Address;
+    public bool IsActive = pickupPoint.IsActive;
 }
 
 public struct PickupPointNew
@@ -32,32 +32,39 @@ public struct PickupPointNew
     public string Address;
 }
 
-// todo PickupPointPatch
-
-public record struct OrderStatus(string Name);
-
-public record struct DeliveryMethod(string Name);
-
-public struct Order
+public struct PickupPointPatch
 {
-    public int Id;
-    public User User;
-    public DateTime CreatedAt;
-    public decimal TotalPrice;
-    public DeliveryMethod DeliveryMethod;
-    public string? DeliveryAddress;
-    public PickupPoint? PickupPoint;
-    public OrderStatus Status;
-    public IList<OrderLine> Products;
+    [NotNullIfSpecified]
+    public Optional<string> Name;
+    [NotNullIfSpecified]
+    public Optional<string> Address;
+    public Optional<bool> IsActive;
+}
+
+public struct Order(Models.Order order)
+{
+    public int Id = order.Id;
+    public User User = new(order.User);
+    public DateTime CreatedAt = order.CreatedAt;
+    public decimal TotalPrice = (decimal)order.TotalPrice;
+    public string DeliveryMethod = order.DeliveryMethod.Name;
+    public string? DeliveryAddress = order.DeliveryAddress;
+    public PickupPoint? PickupPoint = order.PickupPoint != null ? new PickupPoint(order.PickupPoint) : null;
+    public string Status = order.Status.Name;
+    public IList<OrderLine> Products = order.OrderItems.Select(i => new OrderLine(i)).ToList();
 }
 
 public struct OrderNew
 {
     public bool FromCart;
     public IList<CartLine> Products;
-    public DeliveryMethod DeliveryMethod;
+    public string DeliveryMethod;
     public string? DeliveryAddress;
     public int? PickupPoint;
 }
 
-// todo OrderPatch
+public struct OrderPatch
+{
+    [NotNullIfSpecified]
+    public Optional<string> Status;
+}

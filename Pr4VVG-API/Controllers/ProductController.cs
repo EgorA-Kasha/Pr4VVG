@@ -1,76 +1,74 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Pr4VVG_API.DTOs.Requests;
 using Pr4VVG_API.Services;
 
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+namespace Pr4VVG_API.Controllers;
 
-namespace Pr4VVG_API.Controllers
+[Route("api/product")]
+[ApiController]
+public class ProductController : ControllerBase
 {
+    private readonly ProductsService _service;
 
-    [Route("api/[controller]")]
-    [ApiController]
-    public class ProductController : ControllerBase
+    public ProductController(ProductsService service) => _service = service;
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetAll(
+        [FromQuery(Name = "name_contains")] string? nameContains,
+        [FromQuery(Name = "price_ge")] decimal? priceGe,
+        [FromQuery(Name = "price_le")] decimal? priceLe,
+        [FromQuery(Name = "category")] int? category,
+        [FromQuery(Name = "all")] bool? all)
     {
-        private readonly ProductsService _service;
-        public ProductController(ProductsService service)
+        if (all == true)
         {
-            _service = service;
-        }
-        [HttpGet("me")]
-        [Authorize]
-        public IActionResult GetMe()
-        {
-            string? login = User.Identity?.Name;
-            string? role = User.FindFirst("role")?.Value;
-            return Ok(new
-            {
-                login,
-                role
-            });
-        }
-        [HttpGet("productsA")]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> GetAll()
-        {
-            var products = await _service.GetAllAsync();
+            if (!this.TryGetUserId(out _))
+                return Unauthorized(new { message = "Этот метод доступен только авторизованным пользователям" });
 
-            return Ok(products);
+            if (!User.IsAdmin())
+                return StatusCode(StatusCodes.Status403Forbidden,
+                    new { message = "Просмотр скрытых товаров доступен только администраторам" });
         }
-        [HttpGet("categories")]
-        [AllowAnonymous]
-        public async Task<IActionResult> GetAllCategory()
+
+        var products = await _service.GetProductsAsync(nameContains, priceGe, priceLe, category, all == true);
+        return Ok(products);
+    }
+
+    [HttpGet("{id:int}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetById([FromRoute] int id)
+    {
+        var product = await _service.GetByIdAsync(id, User.IsAdmin());
+        return product.HasValue
+            ? Ok(product.Value)
+            : NotFound("Указанного товара не существует");
+    }
+
+    [HttpPost]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> CreateProduct(DTOs.ProductNew request)
+    {
+        var (product, error) = await _service.CreateAsync(request);
+        return error switch
         {
-            var categories = await _service.GetAllCategoryAsync();
-            return Ok(categories);
-        }
-        [HttpGet("products")]
-        [AllowAnonymous]
-        public async Task<IActionResult> GetAllForUser()
+            ProductMutationError.None => CreatedAtAction(nameof(GetById), new { id = product!.Value.Id }, product.Value),
+            ProductMutationError.CategoryNotFound => BadRequest("Указанной категории не существует"),
+            _ => throw new InvalidOperationException()
+        };
+    }
+
+    [HttpPatch("{id:int}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> PatchProduct([FromRoute] int id, DTOs.ProductPatch request)
+    {
+        var (product, error) = await _service.PatchAsync(id, request);
+        return error switch
         {
-            var products = await _service.GetAllForUserAsync();
-            return Ok(products);
-        }
-        [HttpGet("products/{id}")]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> GetById(int Id)
-        {
-            var product = await _service.GetByIdAsync(Id);
-            return Ok(product);
-        }
-        [HttpPost("addproduct")]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> CreateProduct(CreateProductReques request)
-        {
-            var product = await _service.CreateAsync(request);
-            return Ok(product);
-        }
-        [HttpPut("editproduct")]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> EditProduct(int id, CreateProductReques request)
-        {
-            var product = await _service.EditAsync(id,request);
-            return Ok(product);
-        }
+            ProductMutationError.None => Ok(product!.Value),
+            ProductMutationError.ProductNotFound => NotFound("Указанного товара не существует"),
+            ProductMutationError.CategoryNotFound => BadRequest("Указанной категории не существует"),
+            _ => throw new InvalidOperationException()
+        };
     }
 }

@@ -13,7 +13,7 @@ public struct CategoryNew
 
 public struct CategoryPatch
 {
-    public string Name; // fixme спецификации: отличается от OrderPatch
+    public string Name;
 }
 
 public struct Product(Models.Product product)
@@ -42,4 +42,16 @@ public struct ProductNew
     public int? ItemsPerPackage;
 }
 
-// todo ProductPatch
+public struct ProductPatch
+{
+    [NotNullIfSpecified]
+    public Optional<string> Name;
+    public Optional<decimal> Price;
+    public Optional<string?> Description;
+    public Optional<int> Category;
+    [NotNullIfSpecified]
+    public Optional<string> ImagePath;
+    public Optional<int> StockQuantity;
+    public Optional<int?> ItemsPerPackage;
+    public Optional<bool> IsAvailable;
+}
