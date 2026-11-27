@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pr4VVG_API.Services;
+using DTOs = Pr4.Common.DTOs;
 
 namespace Pr4VVG_API.Controllers;
 

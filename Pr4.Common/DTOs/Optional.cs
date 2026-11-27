@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Pr4VVG_API.DTOs;
+namespace Pr4.Common.DTOs;
 
 internal interface IOptional
 {

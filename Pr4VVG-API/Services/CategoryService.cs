@@ -1,5 +1,7 @@
 using EntityFramework.Exceptions.Common;
 using Microsoft.EntityFrameworkCore;
+using Pr4VVG_API.Mappings;
+using DTOs = Pr4.Common.DTOs;
 
 namespace Pr4VVG_API.Services
 {
@@ -20,7 +22,7 @@ namespace Pr4VVG_API.Services
         {
             return await _context.Categories
                 .AsNoTracking()
-                .Select(x => new DTOs.Category(x))
+                .Select(x => x.ToDto())
                 .ToListAsync();
         }
 
@@ -37,7 +39,7 @@ namespace Pr4VVG_API.Services
                 return (null, CategoryMutationError.DuplicateName);
             }
 
-            return (new DTOs.Category(category), CategoryMutationError.None);
+            return (category.ToDto(), CategoryMutationError.None);
         }
 
         public async Task<(DTOs.Category? Category, CategoryMutationError Error)> RenameCategory(int categoryId, string newName)
@@ -56,7 +58,7 @@ namespace Pr4VVG_API.Services
                 return (null, CategoryMutationError.DuplicateName);
             }
 
-            return (new DTOs.Category(category), CategoryMutationError.None);
+            return (category.ToDto(), CategoryMutationError.None);
         }
     }
 }

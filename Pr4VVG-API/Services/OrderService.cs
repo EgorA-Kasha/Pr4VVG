@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Pr4VVG_API.Models;
+using Pr4VVG_API.Mappings;
+using DTOs = Pr4.Common.DTOs;
 
 namespace Pr4VVG_API.Services;
 
@@ -32,13 +34,13 @@ public class OrderService
         if (userId.HasValue)
             query = query.Where(o => o.UserId == userId.Value);
 
-        return await query.Select(o => new DTOs.Order(o)).ToListAsync();
+        return await query.Select(o => o.ToDto()).ToListAsync();
     }
 
     public async Task<DTOs.Order?> GetByIdAsync(int id)
     {
         var order = await QueryWithDetails().FirstOrDefaultAsync(o => o.Id == id);
-        return order == null ? null : new DTOs.Order(order);
+        return order == null ? null : order.ToDto();
     }
 
     public async Task<(DTOs.Order? Order, string? Error)> CreateAsync(int userId, DTOs.OrderNew request)
@@ -151,7 +153,7 @@ public class OrderService
         await _context.SaveChangesAsync();
 
         var created = await QueryWithDetails().FirstAsync(o => o.Id == order.Id);
-        return (new DTOs.Order(created), null);
+        return (created.ToDto(), null);
     }
 
     public async Task<(DTOs.Order? Order, bool NotFound, string? BadRequestError)> PatchAsync(int id, DTOs.OrderPatch patch)
@@ -171,6 +173,6 @@ public class OrderService
         }
 
         var updated = await QueryWithDetails().FirstAsync(o => o.Id == id);
-        return (new DTOs.Order(updated), false, null);
+        return (updated.ToDto(), false, null);
     }
 }

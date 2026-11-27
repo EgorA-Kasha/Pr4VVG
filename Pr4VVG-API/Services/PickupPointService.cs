@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
+using Pr4VVG_API.Mappings;
+using DTOs = Pr4.Common.DTOs;
 
 namespace Pr4VVG_API.Services
 {
@@ -13,7 +15,7 @@ namespace Pr4VVG_API.Services
         {
             return await _context.PickupPoints
                 .AsNoTracking()
-                .Select(x => new DTOs.PickupPoint(x))
+                .Select(x => x.ToDto())
                 .ToListAsync();
         }
 
@@ -22,7 +24,7 @@ namespace Pr4VVG_API.Services
             var pickupPoint = new Models.PickupPoint { Name = name, Address = address, IsActive = true };
             _context.PickupPoints.Add(pickupPoint);
             await _context.SaveChangesAsync();
-            return new DTOs.PickupPoint(pickupPoint);
+            return pickupPoint.ToDto();
         }
 
         public async Task<DTOs.PickupPoint?> ModifyPickupPoint(int pickupPointId, DTOs.PickupPointPatch patch)
@@ -37,7 +39,7 @@ namespace Pr4VVG_API.Services
             if (patch.IsActive.IsSpecified)
                 pickupPoint.IsActive = patch.IsActive.Value;
             await _context.SaveChangesAsync();
-            return new DTOs.PickupPoint(pickupPoint);
+            return pickupPoint.ToDto();
         }
     }
 }

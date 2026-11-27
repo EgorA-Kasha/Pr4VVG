@@ -1,6 +1,8 @@
 using EntityFramework.Exceptions.Common;
 using Microsoft.EntityFrameworkCore;
 using Pr4VVG_API.Models;
+using Pr4VVG_API.Mappings;
+using DTOs = Pr4.Common.DTOs;
 
 namespace Pr4VVG_API.Services;
 
@@ -45,7 +47,7 @@ public class ProductsService
         if (categoryId.HasValue)
             query = query.Where(p => p.CategoryId == categoryId.Value);
 
-        return await query.Select(p => new DTOs.Product(p)).ToListAsync();
+        return await query.Select(p => p.ToDto()).ToListAsync();
     }
 
     public async Task<DTOs.Product?> GetByIdAsync(int id, bool includeUnavailable)
@@ -55,7 +57,7 @@ public class ProductsService
             query = query.Where(p => p.IsAvailable);
 
         var product = await query.FirstOrDefaultAsync();
-        return product == null ? null : new DTOs.Product(product);
+        return product == null ? null : product.ToDto();
     }
 
     public async Task<(DTOs.Product? Product, ProductMutationError Error)> CreateAsync(DTOs.ProductNew request)
@@ -85,7 +87,7 @@ public class ProductsService
         }
 
         var created = await QueryWithDetails().FirstAsync(p => p.Id == product.Id);
-        return (new DTOs.Product(created), ProductMutationError.None);
+        return (created.ToDto(), ProductMutationError.None);
     }
 
     public async Task<(DTOs.Product? Product, ProductMutationError Error)> PatchAsync(int id, DTOs.ProductPatch patch)
@@ -121,6 +123,6 @@ public class ProductsService
         }
 
         var updated = await QueryWithDetails().FirstAsync(p => p.Id == product.Id);
-        return (new DTOs.Product(updated), ProductMutationError.None);
+        return (updated.ToDto(), ProductMutationError.None);
     }
 }

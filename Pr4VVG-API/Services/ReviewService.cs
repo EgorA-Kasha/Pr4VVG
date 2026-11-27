@@ -1,6 +1,8 @@
 using EntityFramework.Exceptions.Common;
 using Microsoft.EntityFrameworkCore;
 using Pr4VVG_API.Models;
+using Pr4VVG_API.Mappings;
+using DTOs = Pr4.Common.DTOs;
 
 namespace Pr4VVG_API.Services;
 
@@ -52,7 +54,7 @@ public class ReviewService
                 .ThenInclude(u => u.Role)
             .FirstAsync(r => r.Id == review.Id);
 
-        return (new DTOs.Review(created), ReviewCreateError.None);
+        return (created.ToDto(), ReviewCreateError.None);
     }
 
     public async Task<bool> DeleteAsync(int reviewId)

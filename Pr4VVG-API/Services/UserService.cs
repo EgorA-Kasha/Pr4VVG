@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Pr4VVG_API.Models;
+using Pr4VVG_API.Mappings;
+using DTOs = Pr4.Common.DTOs;
 
 namespace Pr4VVG_API.Services;
 
@@ -80,7 +82,7 @@ public class UserService
             .Include(u => u.Role)
             .FirstOrDefaultAsync(u => u.Id == id);
 
-        return user == null ? null : new DTOs.User(user);
+        return user == null ? null : user.ToDto();
     }
 
     private string GenerateJwtToken(User user)

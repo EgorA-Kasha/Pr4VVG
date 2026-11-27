@@ -1,5 +1,7 @@
 using EntityFramework.Exceptions.Common;
 using Microsoft.EntityFrameworkCore;
+using Pr4VVG_API.Mappings;
+using DTOs = Pr4.Common.DTOs;
 
 namespace Pr4VVG_API.Services
 {
@@ -27,7 +29,7 @@ namespace Pr4VVG_API.Services
                     .ThenInclude(p => p.Reviews)
                         .ThenInclude(r => r.User)
                             .ThenInclude(u => u.Role)
-                .Select(a => new DTOs.Product(a.Product))
+                .Select(a => a.Product.ToDto())
                 .ToListAsync();
         }
 

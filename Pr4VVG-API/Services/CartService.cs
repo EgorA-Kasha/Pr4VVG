@@ -1,6 +1,7 @@
 using EntityFramework.Exceptions.Common;
 using Microsoft.EntityFrameworkCore;
-using Product = Pr4VVG_API.DTOs.Product;
+using Pr4VVG_API.Mappings;
+using DTOs = Pr4.Common.DTOs;
 
 namespace Pr4VVG_API.Services
 {
@@ -31,7 +32,7 @@ namespace Pr4VVG_API.Services
                 .Select(i => new DTOs.CartLine
                 {
                     Count = i.Quantity,
-                    Product = new Product(i.Product)
+                    Product = i.Product.ToDto()
                 })
                 .ToListAsync();
         }
