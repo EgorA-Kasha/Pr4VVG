@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Pr4VVG;
 
 namespace Pr4VVG.Pages
 {
@@ -23,6 +24,31 @@ namespace Pr4VVG.Pages
         public AuthPage()
         {
             InitializeComponent();
+        }
+
+        private async void LoginButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var auth = await ApiClient.Instance.PostAsync<AuthResponse>("api/Auth/login", new UserLoginRegister { Login = LoginTextBox.Text, Password = PasswordBox.Password });
+                ApiClient.Instance.SetToken(auth.Token);
+
+                var user = await ApiClient.Instance.GetAsync<User>("api/Product/me");
+
+                if (user.Role.Name == "Admin")
+                    NavigationService.Navigate(new AdminPage());
+                else
+                    NavigationService.Navigate(new CataloguePage());
+            }
+            catch (System.Exception ex)
+            {
+                MessageBox.Show($"Ошибка входа: {ex.Message}");
+            }
+        }
+
+        private void GoToReg_Click(object sender, RoutedEventArgs e)
+        {
+            NavigationService.Navigate(new RegPage());
         }
     }
 }

@@ -21,7 +21,7 @@
             </Grid.RowDefinitions>
             <TextBlock Text="Корзина" FontSize="22" FontWeight="Bold" Margin="0,0,0,10"/>
 
-            <ListView Grid.Row="1" BorderThickness="0">
+            <ListView x:Name="CartList" Grid.Row="1" BorderThickness="0">
                 <ListView.ItemTemplate>
                     <DataTemplate>
                         <Grid Margin="0,5" Height="80">
@@ -36,11 +36,11 @@
                             <TextBlock Grid.Column="1" Text="{Binding Product.Name}" VerticalAlignment="Center" FontSize="16"/>
                             <TextBlock Grid.Column="2" Text="{Binding Product.Price, StringFormat={}{0} руб.}" VerticalAlignment="Center"/>
                             <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button Content="-" Width="25"/>
+                                <Button Content="-" Width="25" Click="DecreaseQty_Click"/>
                                 <TextBlock Text="{Binding Count}" Width="40" TextAlignment="Center" VerticalAlignment="Center"/>
-                                <Button Content="+" Width="25"/>
+                                <Button Content="+" Width="25" Click="IncreaseQty_Click"/>
                             </StackPanel>
-                            <Button Grid.Column="4" Content="X" Width="30" Height="30"/>
+                            <Button Grid.Column="4" Content="X" Width="30" Height="30" Click="RemoveItem_Click"/>
                         </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>
@@ -58,15 +58,15 @@
                 </ComboBox>
 
                 <TextBlock Text="Пункт выдачи (ПВЗ):" Margin="0,0,0,5"/>
-                <ComboBox Margin="0,0,0,10" Height="30" DisplayMemberPath="Address" SelectedValuePath="Id"/>
+                <ComboBox x:Name="PickupPointCombo" Margin="0,0,0,10" Height="30" DisplayMemberPath="Address" SelectedValuePath="Id"/>
 
                 <TextBlock Text="Или адрес доставки:" Margin="0,0,0,5"/>
                 <TextBox Height="60" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,15"/>
 
                 <TextBlock Text="Сумма заказа:" FontSize="16" FontWeight="Bold"/>
-                <TextBlock Text="{Binding TotalPrice, StringFormat={}{0} руб.}" FontSize="20" FontWeight="Bold" Margin="0,5,0,15"/>
+                <TextBlock x:Name="TotalPriceText" Text="{Binding TotalPrice, StringFormat={}{0} руб.}" FontSize="20" FontWeight="Bold" Margin="0,5,0,15"/>
 
-                <Button Content="Оформить заказ" Height="40" FontSize="16"/>
+                <Button Content="Оформить заказ" Height="40" FontSize="16" Click="Checkout_Click"/>
             </StackPanel>
         </Border>
     </Grid>

@@ -20,9 +20,28 @@ namespace Pr4VVG.Pages
     /// </summary>
     public partial class OrderPage : Page
     {
-        public OrderPage()
+        private int _orderId;
+        private bool _isAdmin;
+
+        public OrderPage(int orderId, bool isAdmin)
         {
             InitializeComponent();
+            _orderId = orderId;
+            _isAdmin = isAdmin;
+            LoadOrder();
+        }
+
+        private async void LoadOrder()
+        {
+            try
+            {
+                var order = await ApiClient.Instance.GetAsync<Order>($"api/Order/{_orderId}");
+                DataContext = order;
+            }
+            catch (System.Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
     }
 }

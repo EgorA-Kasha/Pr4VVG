@@ -14,18 +14,24 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <DockPanel Margin="0,0,0,10">
-            <TextBlock Text="Мои заказы" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" Text="Мои заказы" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="Сортировка:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <ComboBox Width="150">
+                <ComboBox x:Name="SortCombo" Width="150" SelectionChanged="SortCombo_SelectionChanged">
                     <ComboBoxItem Content="Сначала новые" IsSelected="True"/>
                     <ComboBoxItem Content="Сначала старые"/>
                 </ComboBox>
             </StackPanel>
-        </DockPanel>
+        </Grid>
 
-        <ListView Grid.Row="1" BorderThickness="0">
+        <ListView x:Name="OrdersList" Grid.Row="1" BorderThickness="0">
             <ListView.ItemTemplate>
                 <DataTemplate>
                     <Grid Margin="0,5" Height="50">
@@ -40,7 +46,7 @@
                         <TextBlock Grid.Column="1" Text="{Binding CreatedAt, StringFormat={}{0:dd.MM.yyyy}}" VerticalAlignment="Center"/>
                         <TextBlock Grid.Column="2" Text="{Binding Status.Name}" VerticalAlignment="Center"/>
                         <TextBlock Grid.Column="3" Text="{Binding TotalPrice, StringFormat={}{0} руб.}" VerticalAlignment="Center"/>
-                        <Button Grid.Column="4" Content="Подробнее" Width="90"/>
+                        <Button Grid.Column="4" Content="Подробнее" Width="90" Click="OrderDetails_Click"/>
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>

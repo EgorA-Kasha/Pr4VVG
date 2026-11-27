@@ -23,6 +23,20 @@ namespace Pr4VVG.Pages
         public FavoritesPage()
         {
             InitializeComponent();
+            LoadFavorites();
+        }
+
+        private async void LoadFavorites()
+        {
+            try
+            {
+                var favorites = await ApiClient.Instance.GetAsync<List<Favorite>>("api/Favorite/favorite");
+                FavoritesList.ItemsSource = favorites;
+            }
+            catch (System.Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
     }
 }

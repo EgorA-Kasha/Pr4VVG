@@ -26,22 +26,22 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBox Grid.Column="0" Height="30" Margin="0,0,10,0" ToolTip="Поиск по названию"/>
-                <ComboBox Grid.Column="1" Height="30" Margin="0,0,10,0" ToolTip="Категория"/>
+                <TextBox x:Name="SearchBox" Grid.Column="0" Height="30" Margin="0,0,10,0" ToolTip="Поиск по названию" TextChanged="SearchBox_TextChanged"/>
+                <ComboBox x:Name="CategoryCombo" Grid.Column="1" Height="30" Margin="0,0,10,0" ToolTip="Категория"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,0,10,0">
-                    <TextBox Width="60" Height="30" ToolTip="Цена от"/>
+                    <TextBox x:Name="PriceFromBox" Width="60" Height="30" ToolTip="Цена от"/>
                     <TextBlock Text=" - " VerticalAlignment="Center"/>
-                    <TextBox Width="60" Height="30" ToolTip="Цена до"/>
+                    <TextBox x:Name="PriceToBox" Width="60" Height="30" ToolTip="Цена до"/>
                 </StackPanel>
 
-                <Button Grid.Column="4" Content="Корзина" Width="80" Height="30" Margin="5,0"/>
-                <Button Grid.Column="5" Content="Избранное" Width="80" Height="30" Margin="5,0"/>
+                <Button Grid.Column="4" Content="Корзина" Width="80" Height="30" Margin="5,0" Click="GoToCart_Click"/>
+                <Button Grid.Column="5" Content="Избранное" Width="80" Height="30" Margin="5,0" Click="GoToFavorites_Click"/>
                 <Button Grid.Column="6" Content="Войти" Width="80" Height="30" Margin="5,0"/>
             </Grid>
         </Border>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="10">
-            <ItemsControl>
+            <ItemsControl x:Name="ProductsControl">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel HorizontalAlignment="Left"/>
@@ -56,7 +56,7 @@
                                 <TextBlock Text="{Binding Price, StringFormat={}{0} руб.}" Margin="0,5"/>
                                 <TextBlock Text="{Binding AverageRating, StringFormat=Оценка: {0}}" Foreground="Gray"/>
                                 <TextBlock Text="{Binding Category.Name, StringFormat=Категория: {0}}" Foreground="Gray"/>
-                                <Button Content="Подробнее" Margin="0,10,0,0"/>
+                                <Button Content="Подробнее" Margin="0,10,0,0" Click="ProductDetails_Click"/>
                             </StackPanel>
                         </Border>
                     </DataTemplate>

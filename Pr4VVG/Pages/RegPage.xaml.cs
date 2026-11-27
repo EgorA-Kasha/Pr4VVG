@@ -24,5 +24,29 @@ namespace Pr4VVG.Pages
         {
             InitializeComponent();
         }
+
+        private async void RegisterButton_Click(object sender, RoutedEventArgs e)
+        {
+            var login = LoginTextBox.Text;
+            var pass = PasswordBox.Password;
+            var confirmPass = ConfirmPasswordBox.Password;
+
+            if (pass != confirmPass)
+            {
+                MessageBox.Show("Пароли не совпадают");
+                return;
+            }
+
+            try
+            {
+                await ApiClient.Instance.PostAsync("api/Auth/register", new UserLoginRegister { Login = login, Password = pass });
+                MessageBox.Show("Регистрация успешна");
+                NavigationService.Navigate(new AuthPage());
+            }
+            catch (System.Exception ex)
+            {
+                MessageBox.Show($"Ошибка: {ex.Message}");
+            }
+        }
     }
 }

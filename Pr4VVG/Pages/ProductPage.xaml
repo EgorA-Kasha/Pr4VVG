@@ -31,8 +31,8 @@
                 <TextBlock Text="{Binding StockQuantity, StringFormat=На складе: {0} шт.}" Margin="0,5"/>
 
                 <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
-                    <Button Content="В корзину" Width="120" Height="35" Margin="0,0,10,0"/>
-                    <Button Content="В избранное" Width="120" Height="35"/>
+                    <Button Content="В корзину" Width="120" Height="35" Margin="0,0,10,0" Click="AddToCart_Click"/>
+                    <Button Content="В избранное" Width="120" Height="35" Click="AddToFavorites_Click"/>
                 </StackPanel>
 
                 <StackPanel Margin="0,20,0,0" Visibility="Collapsed">
@@ -41,7 +41,7 @@
                     <TextBox Text="{Binding Price}" Margin="0,0,0,5" Height="25"/>
                     <TextBox Text="{Binding Description}" Margin="0,0,0,5" Height="60" AcceptsReturn="True"/>
                     <ComboBox Margin="0,0,0,5" Height="25" SelectedValue="{Binding CategoryId}" DisplayMemberPath="Name"/>
-                    <Button Content="Сохранить изменения" Width="150" Height="30" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                    <Button Content="Сохранить изменения" Width="150" Height="30" HorizontalAlignment="Left" Margin="0,10,0,0" Click="SaveChanges_Click"/>
                 </StackPanel>
             </StackPanel>
         </Grid>

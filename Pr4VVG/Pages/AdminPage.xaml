@@ -17,7 +17,7 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <Button Grid.Row="0" Content="Добавить товар" HorizontalAlignment="Right" Width="150" Height="30" Margin="0,0,0,10"/>
-                    <DataGrid Grid.Row="1" x:Name="ProductsGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="30">
+                    <DataGrid x:Name="ProductsGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="30">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                             <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
