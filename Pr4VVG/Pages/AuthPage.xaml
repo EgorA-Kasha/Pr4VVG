@@ -9,6 +9,8 @@
       Title="Авторизация">
 
     <Grid>
+        <Button Content="Назад" Width="100" Height="30" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10" Click="BackButton_Click"/>
+
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="300">
             <TextBlock Text="Вход" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,20"/>
 
@@ -19,7 +21,7 @@
             <PasswordBox x:Name="PasswordBox" Height="30" Padding="5"/>
 
             <Button Content="Войти" Height="35" Margin="0,20,0,10" Click="LoginButton_Click"/>
-            <Button Content="Зарегистрироваться" Height="35" Margin="0,20,0,10" Click="GoToReg_Click"/>
+            <Button Content="Нет аккаунта? Зарегистрироваться" Height="35" Margin="0,10,0,0" Click="GoToReg_Click"/>
         </StackPanel>
     </Grid>
 </Page>

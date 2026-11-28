@@ -7,20 +7,34 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-
+using Pr4.Common.DTOs;
 namespace Pr4VVG
 {
     public class ApiClient
     {
         private static ApiClient _instance;
         private readonly HttpClient _httpClient;
-
+        static public User? CurrentUser { get; set; }
         public string Token { get; set; }
 
         private ApiClient()
         {
-            _httpClient = new HttpClient { BaseAddress = new Uri("https://localhost:7000/") };
+            _httpClient = new HttpClient { BaseAddress = new Uri("http://localhost:5000/") };
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        }
+        public void SetSession(string token, User user)
+        {
+            Token = token;
+            CurrentUser = user;
+            _httpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+        }
+
+        public void Logout()
+        {
+            Token = null;
+            CurrentUser = null;
+            _httpClient.DefaultRequestHeaders.Authorization = null;
         }
 
         public static ApiClient Instance
@@ -34,13 +48,6 @@ namespace Pr4VVG
                 return _instance;
             }
         }
-
-        public void SetToken(string token)
-        {
-            Token = token;
-            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        }
-
         public async Task<T> GetAsync<T>(string url)
         {
             var response = await _httpClient.GetAsync(url);

@@ -20,7 +20,7 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <Image Grid.Column="0" Source="{Binding ImagePath}" Height="300" Stretch="Uniform" HorizontalAlignment="Left"/>
+            <Image Grid.Column="0" Source="{Binding FullImagePath}" Height="300" Stretch="Uniform" HorizontalAlignment="Left"/>
 
             <StackPanel Grid.Column="1" Margin="20,0,0,0">
                 <TextBlock Text="{Binding Name}" FontSize="28" FontWeight="Bold" Margin="0,0,0,10"/>
@@ -32,7 +32,8 @@
 
                 <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
                     <Button Content="В корзину" Width="120" Height="35" Margin="0,0,10,0" Click="AddToCart_Click"/>
-                    <Button Content="В избранное" Width="120" Height="35" Click="AddToFavorites_Click"/>
+                    <Button Content="В избранное" Width="120" Height="35" Margin="0,0,70,0" Click="AddToFavorites_Click"/>
+                    <Button Content="Назад" Width="120" Height="35" Click="GoBack_Click"/>
                 </StackPanel>
 
                 <StackPanel Margin="0,20,0,0" Visibility="Collapsed">

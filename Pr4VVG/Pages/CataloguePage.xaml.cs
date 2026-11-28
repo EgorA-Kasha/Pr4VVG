@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Pr4.Common.DTOs;
 
 namespace Pr4VVG.Pages
 {
@@ -32,10 +33,9 @@ namespace Pr4VVG.Pages
         {
             try
             {
-                _allProducts = await ApiClient.Instance.GetAsync<List<Product>>("api/Product/products");
+                _allProducts = await ApiClient.Instance.GetAsync<List<Product>>("api/product");
                 ProductsControl.ItemsSource = _allProducts;
-
-                var categories = await ApiClient.Instance.GetAsync<List<Category>>("api/Product/categories");
+                var categories = await ApiClient.Instance.GetAsync<List<Category>>("api/category");
                 CategoryCombo.ItemsSource = categories;
                 CategoryCombo.DisplayMemberPath = "Name";
             }
@@ -79,5 +79,6 @@ namespace Pr4VVG.Pages
 
         private void GoToCart_Click(object sender, RoutedEventArgs e) => NavigationService.Navigate(new CartPage());
         private void GoToFavorites_Click(object sender, RoutedEventArgs e) => NavigationService.Navigate(new FavoritesPage());
+        private void GoToAuth_Click(object sender, RoutedEventArgs e) => NavigationService.Navigate(new AuthPage());
     }
 }

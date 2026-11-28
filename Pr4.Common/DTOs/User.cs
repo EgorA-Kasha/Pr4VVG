@@ -1,25 +1,27 @@
-namespace Pr4.Common.DTOs;
-
-public struct User
+namespace Pr4.Common.DTOs
 {
-    public int Id;
-    public string Login;
-    public string Role;
-    public DateTime CreatedAt;
-}
 
-public struct UserLoginRegister
-{
-    public string Login;
-    public string Password;
-}
+    public struct User
+    {
+        public int Id;
+        public string Login;
+        public string Role;
+        public DateTime CreatedAt;
+    }
 
-public struct UserLoginAnswer
-{
-    public string Token;
-}
+    public struct UserLoginRegister
+    {
+        public string Login;
+        public string Password;
+    }
 
-public struct FavoriteNew
-{
-    public int Product;
+    public struct UserLoginAnswer
+    {
+        public string Token;
+    }
+
+    public struct FavoriteNew
+    {
+        public int Product;
+    }
 }

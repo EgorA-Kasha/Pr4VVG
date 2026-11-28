@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Pr4.Common.DTOs;
 
 namespace Pr4VVG.Pages
 {
@@ -20,7 +21,6 @@ namespace Pr4VVG.Pages
     /// </summary>
     public partial class CartPage : Page
     {
-        private User _currentUser;
         private List<CartLine> _cart;
         public double TotalPrice => _cart?.Sum(c => (double)c.Product.Price * c.Count) ?? 0;
 
@@ -34,12 +34,11 @@ namespace Pr4VVG.Pages
         {
             try
             {
-                _currentUser = await ApiClient.Instance.GetAsync<User>("api/Product/me");
-                _cart = await ApiClient.Instance.GetAsync<List<CartLine>>($"api/user/{_currentUser.Id}/cart");
+                _cart = await ApiClient.Instance.GetAsync<List<CartLine>>($"api/user/{ApiClient.CurrentUser.Value.Id}/cart");
                 CartList.ItemsSource = _cart;
                 TotalPriceText.Text = $"{TotalPrice} руб.";
 
-                var points = await ApiClient.Instance.GetAsync<List<PickupPoint>>("api/Order/points");
+                var points = await ApiClient.Instance.GetAsync<List<PickupPoint>>("api/order/points");
                 PickupPointCombo.ItemsSource = points;
             }
             catch (System.Exception ex)
@@ -52,7 +51,7 @@ namespace Pr4VVG.Pages
         {
             if (sender is Button btn && btn.DataContext is CartLine line)
             {
-                await ApiClient.Instance.PutAsync($"api/user/{_currentUser.Id}/cart/{line.Product.Id}", new CartLineNew { Count = line.Count + 1 });
+                await ApiClient.Instance.PutAsync($"api/user/{ApiClient.CurrentUser.Value.Id}/cart/{line.Product.Id}", new CartLineNew { Count = line.Count + 1 });
                 LoadCart();
             }
         }
@@ -62,7 +61,7 @@ namespace Pr4VVG.Pages
             if (sender is Button btn && btn.DataContext is CartLine line)
             {
                 if (line.Count <= 1) return;
-                await ApiClient.Instance.PutAsync($"api/user/{_currentUser.Id}/cart/{line.Product.Id}", new CartLineNew { Count = line.Count - 1 });
+                await ApiClient.Instance.PutAsync($"api/user/{ApiClient.CurrentUser.Value.Id}/cart/{line.Product.Id}", new CartLineNew { Count = line.Count - 1 });
                 LoadCart();
             }
         }
@@ -71,7 +70,7 @@ namespace Pr4VVG.Pages
         {
             if (sender is Button btn && btn.DataContext is CartLine line)
             {
-                await ApiClient.Instance.DeleteAsync($"api/user/{_currentUser.Id}/cart/{line.Product.Id}");
+                await ApiClient.Instance.DeleteAsync($"api/user/{ApiClient.CurrentUser.Value.Id}/cart/{line.Product.Id}");
                 LoadCart();
             }
         }

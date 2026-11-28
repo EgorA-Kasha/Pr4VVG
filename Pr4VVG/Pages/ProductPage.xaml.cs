@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Pr4.Common.DTOs;
 
 namespace Pr4VVG.Pages
 {
@@ -22,6 +23,7 @@ namespace Pr4VVG.Pages
     {
         private int _productId;
         private bool _isAdmin;
+        private Product? product1;
 
         public ProductPage(int productId, bool isAdmin)
         {
@@ -35,8 +37,9 @@ namespace Pr4VVG.Pages
         {
             try
             {
-                var product = await ApiClient.Instance.GetAsync<Product>($"api/Product/products/{_productId}");
+                var product = await ApiClient.Instance.GetAsync<Product?>($"api/product/{_productId}");
                 DataContext = product;
+                product1 = product;
             }
             catch (System.Exception ex)
             {
@@ -49,7 +52,7 @@ namespace Pr4VVG.Pages
             var user = await ApiClient.Instance.GetAsync<User>("api/Product/me");
             try
             {
-                await ApiClient.Instance.PutAsync($"api/user/{user.Id}/cart/{_productId}", new DTOs.CartLineNew { Count = 1 });
+                await ApiClient.Instance.PutAsync($"api/user/{user.Id}/cart/{_productId}", new CartLineNew { Count = 1 });
                 MessageBox.Show("Товар добавлен в корзину");
             }
             catch (System.Exception ex)
@@ -62,22 +65,25 @@ namespace Pr4VVG.Pages
         {
             MessageBox.Show("Логика добавления в избранное");
         }
-
         private async void SaveChanges_Click(object sender, RoutedEventArgs e)
         {
-            var product = DataContext as Product;
+            if (!(DataContext is Product product))
+            {
+                MessageBox.Show("Данные товара не загружены");
+                return;
+            }
             try
             {
-                var req = new DTOs.CreateProductRequest
+                var req = new ProductPatch
                 {
                     Name = product.Name,
                     Price = product.Price,
                     Description = product.Description,
-                    CategoryId = product.Category.Id,
+                    Category = product.Category.Id,
                     ImagePath = product.ImagePath,
                     StockQuantity = product.StockQuantity,
                     ItemsPerPackage = product.ItemsPerPackage,
-                    isAvailable = product.IsAvailable
+                    IsAvailable = product.IsAvailable
                 };
                 await ApiClient.Instance.PutAsync($"api/Product/editproduct?id={_productId}", req);
                 MessageBox.Show("Товар обновлен");
@@ -85,6 +91,18 @@ namespace Pr4VVG.Pages
             catch (System.Exception ex)
             {
                 MessageBox.Show(ex.Message);
+            }
+        }
+
+        private void GoBack_Click(object sender, RoutedEventArgs e)
+        {
+            if (NavigationService != null && NavigationService.CanGoBack)
+            {
+                NavigationService.GoBack();
+            }
+            else
+            {
+                NavigationService?.Navigate(new CataloguePage());
             }
         }
     }

@@ -25,6 +25,17 @@ namespace Pr4VVG.Pages
             InitializeComponent();
         }
 
+        private void BackButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (NavigationService != null && NavigationService.CanGoBack)
+            {
+                NavigationService.GoBack();
+            }
+            else
+            {
+                NavigationService?.Navigate(new CataloguePage());
+            }
+        }
         private async void RegisterButton_Click(object sender, RoutedEventArgs e)
         {
             var login = LoginTextBox.Text;
@@ -39,7 +50,7 @@ namespace Pr4VVG.Pages
 
             try
             {
-                await ApiClient.Instance.PostAsync("api/Auth/register", new UserLoginRegister { Login = login, Password = pass });
+                await ApiClient.Instance.PostAsync("api/user/register", new UserLoginRegister { Login = login, Password = pass });
                 MessageBox.Show("Регистрация успешна");
                 NavigationService.Navigate(new AuthPage());
             }

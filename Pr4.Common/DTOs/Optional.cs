@@ -2,8 +2,8 @@ using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Pr4.Common.DTOs;
-
+namespace Pr4.Common.DTOs
+{ 
 internal interface IOptional
 {
     bool IsSpecified { get; }
@@ -95,4 +95,5 @@ public sealed class NotNullIfSpecifiedAttribute : ValidationAttribute
 
         return ValidationResult.Success;
     }
+}
 }

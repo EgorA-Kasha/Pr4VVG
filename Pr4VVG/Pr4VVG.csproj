@@ -204,6 +204,12 @@
   <ItemGroup>
     <Resource Include="Resources\syr_kolbasnyy_kopchenyy_250_gr.jpg" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Pr4_Shared\Pr4_Shared.csproj">
+      <Project>{22b99b8a-4bf3-4401-9d11-3e87dd69dad0}</Project>
+      <Name>Pr4_Shared</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="..\packages\System.ValueTuple.4.6.2\build\net471\System.ValueTuple.targets" Condition="Exists('..\packages\System.ValueTuple.4.6.2\build\net471\System.ValueTuple.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

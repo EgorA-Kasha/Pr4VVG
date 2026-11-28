@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Pr4VVG.Pages;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -23,6 +24,7 @@ namespace Pr4VVG
         public MainWindow()
         {
             InitializeComponent();
+            MainFrame.Navigate(new CataloguePage());
         }
     }
 }

@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pr4VVG-API", "Pr4VVG-API\Pr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pr4.Common", "Pr4.Common\Pr4.Common.csproj", "{88F27DE2-0A73-4C97-BE6B-1E0ACCA7D2E1}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pr4_Shared", "Pr4_Shared\Pr4_Shared.csproj", "{22B99B8A-4BF3-4401-9D11-3E87DD69DAD0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{88F27DE2-0A73-4C97-BE6B-1E0ACCA7D2E1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{88F27DE2-0A73-4C97-BE6B-1E0ACCA7D2E1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{88F27DE2-0A73-4C97-BE6B-1E0ACCA7D2E1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{22B99B8A-4BF3-4401-9D11-3E87DD69DAD0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{22B99B8A-4BF3-4401-9D11-3E87DD69DAD0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{22B99B8A-4BF3-4401-9D11-3E87DD69DAD0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{22B99B8A-4BF3-4401-9D11-3E87DD69DAD0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -13,6 +13,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Pr4VVG;
+using Pr4.Common.DTOs;
 
 namespace Pr4VVG.Pages
 {
@@ -26,16 +27,26 @@ namespace Pr4VVG.Pages
             InitializeComponent();
         }
 
+        private void BackButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (NavigationService != null && NavigationService.CanGoBack)
+            {
+                NavigationService.GoBack();
+            }
+            else
+            {
+                NavigationService?.Navigate(new CataloguePage());
+            }
+        }
+
         private async void LoginButton_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                var auth = await ApiClient.Instance.PostAsync<AuthResponse>("api/Auth/login", new UserLoginRegister { Login = LoginTextBox.Text, Password = PasswordBox.Password });
-                ApiClient.Instance.SetToken(auth.Token);
-
-                var user = await ApiClient.Instance.GetAsync<User>("api/Product/me");
-
-                if (user.Role.Name == "Admin")
+                var auth = await ApiClient.Instance.PostAsync<AuthResponse>("api/user/login", new UserLoginRegister { Login = LoginTextBox.Text, Password = PasswordBox.Password });
+                var user = await ApiClient.Instance.GetAsync<User>("api/user/me");
+                ApiClient.Instance.SetSession(auth.Token, user);
+                if (user.Role == "Admin")
                     NavigationService.Navigate(new AdminPage());
                 else
                     NavigationService.Navigate(new CataloguePage());

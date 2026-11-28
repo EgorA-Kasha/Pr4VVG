@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Pr4.Common.DTOs;
 
 namespace Pr4VVG.Pages
 {
@@ -32,7 +33,7 @@ namespace Pr4VVG.Pages
         {
             try
             {
-                _allOrders = await ApiClient.Instance.GetAsync<List<Order>>("api/Order/myorders");
+                _allOrders = await ApiClient.Instance.GetAsync<List<Order>>("api/order/myorders");
                 ApplySorting();
             }
             catch (System.Exception ex)

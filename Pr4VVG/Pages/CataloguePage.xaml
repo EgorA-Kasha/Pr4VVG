@@ -36,7 +36,7 @@
 
                 <Button Grid.Column="4" Content="Корзина" Width="80" Height="30" Margin="5,0" Click="GoToCart_Click"/>
                 <Button Grid.Column="5" Content="Избранное" Width="80" Height="30" Margin="5,0" Click="GoToFavorites_Click"/>
-                <Button Grid.Column="6" Content="Войти" Width="80" Height="30" Margin="5,0"/>
+                <Button Grid.Column="6" Content="Войти" Width="80" Height="30" Margin="5,0" Click="GoToAuth_Click"/>
             </Grid>
         </Border>
 
@@ -51,7 +51,7 @@
                     <DataTemplate>
                         <Border BorderBrush="LightGray" BorderThickness="1" Width="200" Height="300" Margin="0,0,15,15" Padding="10">
                             <StackPanel>
-                                <Image Height="150" Source="{Binding ImagePath}" Stretch="Uniform" Margin="0,0,0,10"/>
+                                <Image Height="150" Source="{Binding FullImagePath}" Stretch="Uniform" Margin="0,0,0,10"/>
                                 <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock Text="{Binding Price, StringFormat={}{0} руб.}" Margin="0,5"/>
                                 <TextBlock Text="{Binding AverageRating, StringFormat=Оценка: {0}}" Foreground="Gray"/>

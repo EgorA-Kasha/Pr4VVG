@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Pr4.Common.DTOs;
 
 namespace Pr4VVG.Pages
 {
@@ -20,6 +21,7 @@ namespace Pr4VVG.Pages
     /// </summary>
     public partial class FavoritesPage : Page
     {
+        private User _currentUser;
         public FavoritesPage()
         {
             InitializeComponent();
@@ -30,7 +32,7 @@ namespace Pr4VVG.Pages
         {
             try
             {
-                var favorites = await ApiClient.Instance.GetAsync<List<Favorite>>("api/Favorite/favorite");
+                var favorites = await ApiClient.Instance.GetAsync<List<Product>>($"api/user/{ApiClient.CurrentUser.Value.Id}/favorite");
                 FavoritesList.ItemsSource = favorites;
             }
             catch (System.Exception ex)
