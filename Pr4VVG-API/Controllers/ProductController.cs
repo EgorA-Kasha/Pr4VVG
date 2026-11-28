@@ -1,36 +1,75 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Pr4VVG_API.Services;
+using DTOs = Pr4.Common.DTOs;
 
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+namespace Pr4VVG_API.Controllers;
 
-namespace Pr4VVG_API.Controllers
+[Route("api/product")]
+[ApiController]
+public class ProductController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class ProductController : ControllerBase
+    private readonly ProductsService _service;
+
+    public ProductController(ProductsService service) => _service = service;
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetAll(
+        [FromQuery(Name = "name_contains")] string? nameContains,
+        [FromQuery(Name = "price_ge")] decimal? priceGe,
+        [FromQuery(Name = "price_le")] decimal? priceLe,
+        [FromQuery(Name = "category")] int? category,
+        [FromQuery(Name = "all")] bool? all)
     {
-        // GET api/<ProductController>/5
-        [HttpGet("{id}")]
-        public string Get(int id)
+        if (all == true)
         {
-            return "value";
+            if (!this.TryGetUserId(out _))
+                return Unauthorized(new { message = "Этот метод доступен только авторизованным пользователям" });
+
+            if (!User.IsAdmin())
+                return StatusCode(StatusCodes.Status403Forbidden,
+                    new { message = "Просмотр скрытых товаров доступен только администраторам" });
         }
 
-        // POST api/<ProductController>
-        [HttpPost]
-        public void Post([FromBody] string value)
-        {
-        }
+        var products = await _service.GetProductsAsync(nameContains, priceGe, priceLe, category, all == true);
+        return Ok(products);
+    }
 
-        // PUT api/<ProductController>/5
-        [HttpPut("{id}")]
-        public void Put(int id, [FromBody] string value)
-        {
-        }
+    [HttpGet("{id:int}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetById([FromRoute] int id)
+    {
+        var product = await _service.GetByIdAsync(id, User.IsAdmin());
+        return product.HasValue
+            ? Ok(product.Value)
+            : NotFound("Указанного товара не существует");
+    }
 
-        // DELETE api/<ProductController>/5
-        [HttpDelete("{id}")]
-        public void Delete(int id)
+    [HttpPost]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> CreateProduct(DTOs.ProductNew request)
+    {
+        var (product, error) = await _service.CreateAsync(request);
+        return error switch
         {
-        }
+            ProductMutationError.None => CreatedAtAction(nameof(GetById), new { id = product!.Value.Id }, product.Value),
+            ProductMutationError.CategoryNotFound => BadRequest("Указанной категории не существует"),
+            _ => throw new InvalidOperationException()
+        };
+    }
+
+    [HttpPatch("{id:int}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> PatchProduct([FromRoute] int id, DTOs.ProductPatch request)
+    {
+        var (product, error) = await _service.PatchAsync(id, request);
+        return error switch
+        {
+            ProductMutationError.None => Ok(product!.Value),
+            ProductMutationError.ProductNotFound => NotFound("Указанного товара не существует"),
+            ProductMutationError.CategoryNotFound => BadRequest("Указанной категории не существует"),
+            _ => throw new InvalidOperationException()
+        };
     }
 }
