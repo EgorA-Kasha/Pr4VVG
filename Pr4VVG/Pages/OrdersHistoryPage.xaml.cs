@@ -31,9 +31,14 @@ namespace Pr4VVG.Pages
 
         private async void LoadOrders()
         {
+            if (!ApiClient.CurrentUser.HasValue)
+            {
+                MessageBox.Show("Войдите в аккаунт для просмотра истории заказов");
+                return;
+            }
             try
             {
-                _allOrders = await ApiClient.Instance.GetAsync<List<Order>>("api/order/myorders");
+                _allOrders = await ApiClient.Instance.GetAsync<List<Order>>($"api/order?user={ApiClient.CurrentUser.Value.Id}");
                 ApplySorting();
             }
             catch (System.Exception ex)

@@ -20,12 +20,12 @@
 
         <StackPanel Grid.Row="1" Margin="0,10">
             <TextBlock Text="{Binding CreatedAt, StringFormat=Дата оформления: {0:dd.MM.yyyy HH:mm}}"/>
-            <TextBlock Text="{Binding Status.Name, StringFormat=Статус: {0}}" FontWeight="Bold"/>
+            <TextBlock Text="{Binding Status, StringFormat=Статус: {0}}" FontWeight="Bold"/>
             <TextBlock Text="{Binding DeliveryAddress, StringFormat=Адрес: {0}}"/>
             <TextBlock Text="{Binding PickupPoint.Address, StringFormat=ПВЗ: {0}}"/>
         </StackPanel>
 
-        <ListView Grid.Row="2" BorderThickness="0">
+        <ListView ItemsSource="{Binding Products}" Grid.Row="2" BorderThickness="0">
             <ListView.ItemTemplate>
                 <DataTemplate>
                     <Grid Margin="0,5">
@@ -33,12 +33,10 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="100"/>
                             <ColumnDefinition Width="100"/>
-                            <ColumnDefinition Width="100"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{Binding ProductName}"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Quantity, StringFormat={}{0} шт.}"/>
-                        <TextBlock Grid.Column="2" Text="{Binding UnitPrice, StringFormat={}{0} руб.}"/>
-                        <TextBlock Grid.Column="3" Text="{Binding TotalPrice, StringFormat={}{0} руб.}"/>
+                        <TextBlock Grid.Column="0" Text="{Binding Product.Name}"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Count, StringFormat={}{0} шт.}"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Price, StringFormat={}{0} руб.}"/>
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>

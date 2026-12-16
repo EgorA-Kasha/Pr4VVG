@@ -30,6 +30,11 @@ namespace Pr4VVG.Pages
 
         private async void LoadFavorites()
         {
+            if (!ApiClient.CurrentUser.HasValue)
+            {
+                MessageBox.Show("Войдите в аккаунт для просмотра избранного");
+                return;
+            }
             try
             {
                 var favorites = await ApiClient.Instance.GetAsync<List<Product>>($"api/user/{ApiClient.CurrentUser.Value.Id}/favorite");

@@ -12,6 +12,11 @@ namespace Pr4VVG
 {
     public class ApiClient
     {
+        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
+        {
+            IncludeFields = true,
+            PropertyNameCaseInsensitive = true
+        };
         private static ApiClient _instance;
         private readonly HttpClient _httpClient;
         static public User? CurrentUser { get; set; }
@@ -19,15 +24,22 @@ namespace Pr4VVG
 
         private ApiClient()
         {
-            _httpClient = new HttpClient { BaseAddress = new Uri("http://localhost:5000/") };
+            var baseUrl = Environment.GetEnvironmentVariable("PR4VVG_API_URL") ?? "http://localhost:5037/";
+            _httpClient = new HttpClient { BaseAddress = new Uri(baseUrl) };
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         }
-        public void SetSession(string token, User user)
+
+        public void SetToken(string token)
         {
             Token = token;
-            CurrentUser = user;
             _httpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", token);
+                string.IsNullOrEmpty(token) ? null : new AuthenticationHeaderValue("Bearer", token);
+        }
+
+        public void SetSession(string token, User user)
+        {
+            SetToken(token);
+            CurrentUser = user;
         }
 
         public void Logout()
@@ -52,33 +64,54 @@ namespace Pr4VVG
         {
             var response = await _httpClient.GetAsync(url);
             response.EnsureSuccessStatusCode();
-            return await response.Content.ReadFromJsonAsync<T>();
+            return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
         }
 
         public async Task<T> PostAsync<T>(string url, object data)
         {
-            var response = await _httpClient.PostAsJsonAsync(url, data);
+            var response = await _httpClient.PostAsJsonAsync(url, data, JsonOptions);
             response.EnsureSuccessStatusCode();
-            return await response.Content.ReadFromJsonAsync<T>();
+            return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
         }
 
         public async Task PostAsync(string url, object data)
         {
-            var response = await _httpClient.PostAsJsonAsync(url, data);
+            var response = await _httpClient.PostAsJsonAsync(url, data, JsonOptions);
             response.EnsureSuccessStatusCode();
         }
 
         public async Task<T> PutAsync<T>(string url, object data)
         {
-            var response = await _httpClient.PutAsJsonAsync(url, data);
+            var response = await _httpClient.PutAsJsonAsync(url, data, JsonOptions);
             response.EnsureSuccessStatusCode();
-            return await response.Content.ReadFromJsonAsync<T>();
+            return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
         }
 
         public async Task PutAsync(string url, object data)
         {
-            var response = await _httpClient.PutAsJsonAsync(url, data);
+            var response = await _httpClient.PutAsJsonAsync(url, data, JsonOptions);
             response.EnsureSuccessStatusCode();
+        }
+
+        public async Task<T> PatchAsync<T>(string url, object data)
+        {
+            using (var request = new HttpRequestMessage(new HttpMethod("PATCH"), url))
+            {
+                request.Content = JsonContent.Create(data, options: JsonOptions);
+                var response = await _httpClient.SendAsync(request);
+                response.EnsureSuccessStatusCode();
+                return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
+            }
+        }
+
+        public async Task PatchAsync(string url, object data)
+        {
+            using (var request = new HttpRequestMessage(new HttpMethod("PATCH"), url))
+            {
+                request.Content = JsonContent.Create(data, options: JsonOptions);
+                var response = await _httpClient.SendAsync(request);
+                response.EnsureSuccessStatusCode();
+            }
         }
 
         public async Task DeleteAsync(string url)

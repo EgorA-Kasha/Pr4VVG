@@ -31,16 +31,16 @@ namespace Pr4VVG.Pages
         {
             try
             {
-                var products = await ApiClient.Instance.GetAsync<List<Product>>("api/Product/productsA");
+                var products = await ApiClient.Instance.GetAsync<List<Product>>("api/product?all=true");
                 ProductsGrid.ItemsSource = products;
 
-                var orders = await ApiClient.Instance.GetAsync<List<Order>>("api/Order/all");
+                var orders = await ApiClient.Instance.GetAsync<List<Order>>("api/order");
                 OrdersGrid.ItemsSource = orders;
 
-                var points = await ApiClient.Instance.GetAsync<List<PickupPoint>>("api/Order/points");
+                var points = await ApiClient.Instance.GetAsync<List<PickupPoint>>("api/pickup_point");
                 PvzGrid.ItemsSource = points;
 
-                var categories = await ApiClient.Instance.GetAsync<List<Category>>("api/Product/categories");
+                var categories = await ApiClient.Instance.GetAsync<List<Category>>("api/category");
                 CategoriesGrid.ItemsSource = categories;
             }
             catch (System.Exception ex)
@@ -72,12 +72,19 @@ namespace Pr4VVG.Pages
                 await System.Threading.Tasks.Task.Delay(100);
                 if (e.Row.Item is PickupPoint point)
                 {
-                    if (point.Id == 0)
-                        await ApiClient.Instance.PostAsync("api/Order/addpoint", point);
-                    else
-                        await ApiClient.Instance.PutAsync($"api/Order/editpoint?id={point.Id}", point);
+                    try
+                    {
+                        if (point.Id == 0)
+                            await ApiClient.Instance.PostAsync("api/pickup_point", new PickupPointNew { Name = point.Name, Address = point.Address });
+                        else
+                            await ApiClient.Instance.PatchAsync($"api/pickup_point/{point.Id}", new PickupPointPatch { Name = point.Name, Address = point.Address, IsActive = point.IsActive });
 
-                    LoadAllData();
+                        LoadAllData();
+                    }
+                    catch (System.Exception ex)
+                    {
+                        MessageBox.Show($"Ошибка сохранения ПВЗ: {ex.Message}");
+                    }
                 }
             }
         }
@@ -89,12 +96,19 @@ namespace Pr4VVG.Pages
                 await System.Threading.Tasks.Task.Delay(100);
                 if (e.Row.Item is Category cat)
                 {
-                    if (cat.Id == 0)
-                        await ApiClient.Instance.PostAsync("api/Product/addcategory", cat);
-                    else
-                        await ApiClient.Instance.PutAsync($"api/Product/editcategory?id={cat.Id}", cat);
+                    try
+                    {
+                        if (cat.Id == 0)
+                            await ApiClient.Instance.PostAsync("api/category", new CategoryNew { Name = cat.Name });
+                        else
+                            await ApiClient.Instance.PatchAsync($"api/category/{cat.Id}", new CategoryPatch { Name = cat.Name });
 
-                    LoadAllData();
+                        LoadAllData();
+                    }
+                    catch (System.Exception ex)
+                    {
+                        MessageBox.Show($"Ошибка сохранения категории: {ex.Message}");
+                    }
                 }
             }
         }

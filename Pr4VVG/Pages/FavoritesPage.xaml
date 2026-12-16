@@ -27,9 +27,9 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Image Grid.Column="0" Source="{Binding Product.ImagePath}" Stretch="Uniform"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Product.Name}" VerticalAlignment="Center" FontSize="16"/>
-                        <TextBlock Grid.Column="2" Text="{Binding Product.Price, StringFormat={}{0} руб.}" VerticalAlignment="Center"/>
+                        <Image Grid.Column="0" Source="{Binding FullImagePath}" Stretch="Uniform"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontSize="16"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Price, StringFormat={}{0} руб.}" VerticalAlignment="Center"/>
                         <Button Grid.Column="3" Content="В корзину" Width="100" Margin="0,0,10,0"/>
                         <Button Grid.Column="4" Content="Удалить" Width="80"/>
                     </Grid>

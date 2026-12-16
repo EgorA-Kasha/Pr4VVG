@@ -36,12 +36,12 @@
                     <Button Content="Назад" Width="120" Height="35" Click="GoBack_Click"/>
                 </StackPanel>
 
-                <StackPanel Margin="0,20,0,0" Visibility="Collapsed">
+                <StackPanel x:Name="AdminEditPanel" Margin="0,20,0,0" Visibility="Collapsed">
                     <TextBlock Text="Режим редактирования (Админ)" FontWeight="Bold" Margin="0,0,0,5"/>
                     <TextBox Text="{Binding Name}" Margin="0,0,0,5" Height="25"/>
                     <TextBox Text="{Binding Price}" Margin="0,0,0,5" Height="25"/>
                     <TextBox Text="{Binding Description}" Margin="0,0,0,5" Height="60" AcceptsReturn="True"/>
-                    <ComboBox Margin="0,0,0,5" Height="25" SelectedValue="{Binding CategoryId}" DisplayMemberPath="Name"/>
+                    <ComboBox x:Name="CategoryEditCombo" Margin="0,0,0,5" Height="25" SelectedValue="{Binding Category.Id}" SelectedValuePath="Id" DisplayMemberPath="Name"/>
                     <Button Content="Сохранить изменения" Width="150" Height="30" HorizontalAlignment="Left" Margin="0,10,0,0" Click="SaveChanges_Click"/>
                 </StackPanel>
             </StackPanel>
@@ -56,7 +56,7 @@
 
             <TextBlock Grid.Row="0" Text="Отзывы" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
 
-            <ListView Grid.Row="1" BorderThickness="0">
+            <ListView x:Name="ReviewsList" ItemsSource="{Binding Reviews}" Grid.Row="1" BorderThickness="0">
                 <ListView.ItemTemplate>
                     <DataTemplate>
                         <Grid Margin="0,5">

@@ -5,10 +5,10 @@ namespace Pr4.Common.DTOs
 
     public struct User
     {
-        public int Id;
-        public string Login;
-        public string Role;
-        public DateTime CreatedAt;
+        public int Id { get; set; }
+        public string Login { get; set; }
+        public string Role { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 
     public struct UserLoginRegister

@@ -59,5 +59,10 @@ namespace Pr4VVG.Pages
                 MessageBox.Show($"Ошибка: {ex.Message}");
             }
         }
+
+        private void GoToAuth_Click(object sender, RoutedEventArgs e)
+        {
+            NavigationService?.Navigate(new AuthPage());
+        }
     }
 }

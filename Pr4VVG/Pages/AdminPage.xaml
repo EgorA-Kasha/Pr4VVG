@@ -44,7 +44,7 @@
                             <DataGridTextColumn Header="Пользователь" Binding="{Binding User.Login}" Width="150"/>
                             <DataGridTextColumn Header="Дата" Binding="{Binding CreatedAt, StringFormat={}{0:dd.MM.yyyy}}" Width="100"/>
                             <DataGridTextColumn Header="Сумма" Binding="{Binding TotalPrice, StringFormat={}{0} руб.}" Width="100"/>
-                            <DataGridTextColumn Header="Статус" Binding="{Binding Status.Name}" Width="150"/>
+                            <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="150"/>
                             <DataGridTemplateColumn Header="Действие" Width="*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>

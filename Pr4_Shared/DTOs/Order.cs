@@ -6,8 +6,8 @@ namespace Pr4.Common.DTOs
 
     public struct CartLine
     {
-        public Product Product;
-        public int Count;
+        public Product Product { get; set; }
+        public int Count { get; set; }
     }
 
     public struct CartLineNew
@@ -17,17 +17,17 @@ namespace Pr4.Common.DTOs
 
     public struct OrderLine
     {
-        public Product Product;
-        public int Count;
-        public decimal Price;
+        public Product Product { get; set; }
+        public int Count { get; set; }
+        public decimal Price { get; set; }
     }
 
     public struct PickupPoint
     {
-        public int Id;
-        public string Name;
-        public string Address;
-        public bool IsActive;
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Address { get; set; }
+        public bool IsActive { get; set; }
     }
 
     public struct PickupPointNew
@@ -47,15 +47,15 @@ namespace Pr4.Common.DTOs
 
     public struct Order
     {
-        public int Id;
-        public User User;
-        public DateTime CreatedAt;
-        public decimal TotalPrice;
-        public string DeliveryMethod;
-        public string? DeliveryAddress;
-        public PickupPoint? PickupPoint;
-        public string Status;
-        public IList<OrderLine> Products;
+        public int Id { get; set; }
+        public User User { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public decimal TotalPrice { get; set; }
+        public string DeliveryMethod { get; set; }
+        public string? DeliveryAddress { get; set; }
+        public PickupPoint? PickupPoint { get; set; }
+        public string Status { get; set; }
+        public IList<OrderLine> Products { get; set; }
     }
 
     public struct OrderNew

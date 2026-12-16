@@ -44,6 +44,7 @@ namespace Pr4VVG.Pages
             try
             {
                 var auth = await ApiClient.Instance.PostAsync<AuthResponse>("api/user/login", new UserLoginRegister { Login = LoginTextBox.Text, Password = PasswordBox.Password });
+                ApiClient.Instance.SetToken(auth.Token);
                 var user = await ApiClient.Instance.GetAsync<User>("api/user/me");
                 ApiClient.Instance.SetSession(auth.Token, user);
                 if (user.Role == "Admin")

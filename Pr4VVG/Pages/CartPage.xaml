@@ -32,7 +32,7 @@
                                 <ColumnDefinition Width="120"/>
                                 <ColumnDefinition Width="50"/>
                             </Grid.ColumnDefinitions>
-                            <Image Grid.Column="0" Source="{Binding Product.ImagePath}" Stretch="Uniform"/>
+                            <Image Grid.Column="0" Source="{Binding Product.FullImagePath}" Stretch="Uniform"/>
                             <TextBlock Grid.Column="1" Text="{Binding Product.Name}" VerticalAlignment="Center" FontSize="16"/>
                             <TextBlock Grid.Column="2" Text="{Binding Product.Price, StringFormat={}{0} руб.}" VerticalAlignment="Center"/>
                             <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
