@@ -138,10 +138,6 @@ INSERT INTO OrderStatuses (Id, Name) VALUES
     (5, N'Получен'),
     (6, N'Отменён');
 
-INSERT INTO DeliveryMethods (Id, Name) VALUES
-    (1, N'Самовывоз (ПВЗ)'),
-    (2, N'Доставка по адресу');
-
 -- =========================================================
 -- 10. ЗАКАЗЫ
 -- =========================================================
@@ -149,6 +145,10 @@ CREATE TABLE DeliveryMethods (
     Id   INT          NOT NULL PRIMARY KEY,
     Name NVARCHAR(50) NOT NULL,
 );
+
+INSERT INTO DeliveryMethods (Id, Name) VALUES
+    (1, N'Самовывоз (ПВЗ)'),
+    (2, N'Доставка по адресу');
 CREATE TABLE Orders (
     Id              INT IDENTITY(1,1) PRIMARY KEY,
     UserId          INT           NOT NULL,

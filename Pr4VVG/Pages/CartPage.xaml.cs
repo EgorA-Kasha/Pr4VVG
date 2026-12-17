@@ -27,7 +27,7 @@ namespace Pr4VVG.Pages
         public CartPage()
         {
             InitializeComponent();
-            LoadCart();
+            Loaded += (s, e) => LoadCart();
         }
 
         private async void LoadCart()
@@ -195,6 +195,9 @@ namespace Pr4VVG.Pages
                     DeliveryAddress = deliveryAddress,
                     PickupPoint = pickupPointId
                 });
+                _cart = new List<CartLine>();
+                CartList.ItemsSource = _cart;
+                TotalPriceText.Text = "0 руб.";
                 MessageBox.Show($"Заказ №{order.Id} успешно оформлен!");
                 NavigationService?.Navigate(new OrderPage(order.Id, false));
             }

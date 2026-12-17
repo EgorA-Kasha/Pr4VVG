@@ -1,5 +1,4 @@
 using System;
-using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -84,17 +83,7 @@ public sealed class OptionalJsonConverterFactory : JsonConverterFactory
 /// Проверяет, что если поле <see cref="Optional{T}"/> указано в JSON, его значение не равно null.
 /// </summary>
 [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property)]
-public sealed class NotNullIfSpecifiedAttribute : ValidationAttribute
+public sealed class NotNullIfSpecifiedAttribute : Attribute
 {
-    protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
-    {
-        if (value is IOptional { IsSpecified: true, UntypedValue: null })
-        {
-            var memberName = validationContext.MemberName ?? validationContext.DisplayName;
-            return new ValidationResult(ErrorMessage ?? $"Поле {memberName} не может быть null.", [memberName]);
-        }
-
-        return ValidationResult.Success;
-    }
 }
 }
