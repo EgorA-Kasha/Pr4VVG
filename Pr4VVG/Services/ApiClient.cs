@@ -77,37 +77,56 @@ namespace Pr4VVG
             return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
         }
 
+        private static StringContent CreateJsonContent(object data)
+        {
+            var json = JsonSerializer.Serialize(data, data.GetType(), JsonOptions);
+            return new StringContent(json, Encoding.UTF8, "application/json");
+        }
+
         public async Task<T> PostAsync<T>(string url, object data)
         {
-            var response = await _httpClient.PostAsJsonAsync(url, data, JsonOptions);
-            await EnsureSuccessAsync(response);
-            return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
+            using (var content = CreateJsonContent(data))
+            {
+                var response = await _httpClient.PostAsync(url, content);
+                await EnsureSuccessAsync(response);
+                return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
+            }
         }
 
         public async Task PostAsync(string url, object data)
         {
-            var response = await _httpClient.PostAsJsonAsync(url, data, JsonOptions);
-            await EnsureSuccessAsync(response);
+            using (var content = CreateJsonContent(data))
+            {
+                var response = await _httpClient.PostAsync(url, content);
+                await EnsureSuccessAsync(response);
+            }
         }
 
         public async Task<T> PutAsync<T>(string url, object data)
         {
-            var response = await _httpClient.PutAsJsonAsync(url, data, JsonOptions);
-            await EnsureSuccessAsync(response);
-            return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
+            using (var content = CreateJsonContent(data))
+            {
+                var response = await _httpClient.PutAsync(url, content);
+                await EnsureSuccessAsync(response);
+                return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
+            }
         }
 
         public async Task PutAsync(string url, object data)
         {
-            var response = await _httpClient.PutAsJsonAsync(url, data, JsonOptions);
-            await EnsureSuccessAsync(response);
+            using (var content = CreateJsonContent(data))
+            {
+                var response = await _httpClient.PutAsync(url, content);
+                await EnsureSuccessAsync(response);
+            }
         }
 
         public async Task<T> PatchAsync<T>(string url, object data)
         {
             using (var request = new HttpRequestMessage(new HttpMethod("PATCH"), url))
+            using (var content = CreateJsonContent(data))
             {
-                request.Content = JsonContent.Create(data, options: JsonOptions);
+                request.Content = content;
                 var response = await _httpClient.SendAsync(request);
                 await EnsureSuccessAsync(response);
                 return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
@@ -117,8 +136,9 @@ namespace Pr4VVG
         public async Task PatchAsync(string url, object data)
         {
             using (var request = new HttpRequestMessage(new HttpMethod("PATCH"), url))
+            using (var content = CreateJsonContent(data))
             {
-                request.Content = JsonContent.Create(data, options: JsonOptions);
+                request.Content = content;
                 var response = await _httpClient.SendAsync(request);
                 await EnsureSuccessAsync(response);
             }
@@ -128,6 +148,17 @@ namespace Pr4VVG
         {
             var response = await _httpClient.DeleteAsync(url);
             await EnsureSuccessAsync(response);
+        }
+
+        public async Task AddToCartAsync(int productId, int delta = 1)
+        {
+            if (!CurrentUser.HasValue)
+                throw new InvalidOperationException("Пользователь не авторизован");
+
+            var userId = CurrentUser.Value.Id;
+            var cart = await GetAsync<List<CartLine>>($"api/user/{userId}/cart") ?? new List<CartLine>();
+            var currentCount = cart.Where(c => c.Product.Id == productId).Select(c => c.Count).FirstOrDefault();
+            await PutAsync($"api/user/{userId}/cart/{productId}", new CartLineNew { Count = currentCount + delta });
         }
     }
 

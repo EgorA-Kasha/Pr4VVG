@@ -52,7 +52,7 @@ namespace Pr4VVG.Pages
             {
                 try
                 {
-                    await ApiClient.Instance.PutAsync($"api/user/{ApiClient.CurrentUser.Value.Id}/cart/{product.Id}", new CartLineNew { Count = 1 });
+                    await ApiClient.Instance.AddToCartAsync(product.Id);
                     MessageBox.Show("Товар добавлен в корзину");
                 }
                 catch (System.Exception ex)

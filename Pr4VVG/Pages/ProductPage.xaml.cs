@@ -94,7 +94,7 @@ namespace Pr4VVG.Pages
             }
             try
             {
-                await ApiClient.Instance.PutAsync($"api/user/{ApiClient.CurrentUser.Value.Id}/cart/{_productId}", new CartLineNew { Count = 1 });
+                await ApiClient.Instance.AddToCartAsync(_productId);
                 MessageBox.Show("Товар добавлен в корзину");
             }
             catch (System.Exception ex)
@@ -223,7 +223,7 @@ namespace Pr4VVG.Pages
                     });
                     if (stockQty != created.StockQuantity || isAvailable != created.IsAvailable)
                     {
-                        await ApiClient.Instance.PatchAsync<Product>($"api/product/{created.Id}", new ProductPatch
+                        await ApiClient.Instance.PatchAsync<Product>($"api/product/{created.Id}", new
                         {
                             StockQuantity = stockQty,
                             IsAvailable = isAvailable

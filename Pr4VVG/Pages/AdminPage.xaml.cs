@@ -82,6 +82,25 @@ namespace Pr4VVG.Pages
             }
         }
 
+        private async void PvzActive_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is CheckBox cb && cb.DataContext is PickupPoint point && point.Id > 0)
+            {
+                try
+                {
+                    await ApiClient.Instance.PatchAsync($"api/pickup_point/{point.Id}", new
+                    {
+                        IsActive = cb.IsChecked == true
+                    });
+                }
+                catch (System.Exception ex)
+                {
+                    MessageBox.Show($"Ошибка сохранения ПВЗ: {ex.Message}");
+                    LoadAllData();
+                }
+            }
+        }
+
         private async void PvzGrid_RowEditEnding(object sender, DataGridRowEditEndingEventArgs e)
         {
             if (e.EditAction == DataGridEditAction.Commit)

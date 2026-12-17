@@ -79,6 +79,22 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
+try
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<MarketplaceContext>();
+    if (!db.DeliveryMethods.Any())
+    {
+        db.DeliveryMethods.AddRange(
+            new DeliveryMethod { Id = 1, Name = "Самовывоз (ПВЗ)" },
+            new DeliveryMethod { Id = 2, Name = "Доставка по адресу" });
+        db.SaveChanges();
+    }
+}
+catch
+{
+    // БД может быть ещё не инициализирована при старте.
+}
 app.UseDeveloperExceptionPage();
 if (app.Environment.IsDevelopment())
 {
