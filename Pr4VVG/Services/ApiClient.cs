@@ -60,37 +60,47 @@ namespace Pr4VVG
                 return _instance;
             }
         }
+        private static async Task EnsureSuccessAsync(HttpResponseMessage response)
+        {
+            if (response.IsSuccessStatusCode) return;
+            var body = await response.Content.ReadAsStringAsync();
+            var message = string.IsNullOrWhiteSpace(body)
+                ? $"HTTP {(int)response.StatusCode} ({response.ReasonPhrase})"
+                : body.Trim().Trim('"');
+            throw new HttpRequestException(message);
+        }
+
         public async Task<T> GetAsync<T>(string url)
         {
             var response = await _httpClient.GetAsync(url);
-            response.EnsureSuccessStatusCode();
+            await EnsureSuccessAsync(response);
             return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
         }
 
         public async Task<T> PostAsync<T>(string url, object data)
         {
             var response = await _httpClient.PostAsJsonAsync(url, data, JsonOptions);
-            response.EnsureSuccessStatusCode();
+            await EnsureSuccessAsync(response);
             return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
         }
 
         public async Task PostAsync(string url, object data)
         {
             var response = await _httpClient.PostAsJsonAsync(url, data, JsonOptions);
-            response.EnsureSuccessStatusCode();
+            await EnsureSuccessAsync(response);
         }
 
         public async Task<T> PutAsync<T>(string url, object data)
         {
             var response = await _httpClient.PutAsJsonAsync(url, data, JsonOptions);
-            response.EnsureSuccessStatusCode();
+            await EnsureSuccessAsync(response);
             return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
         }
 
         public async Task PutAsync(string url, object data)
         {
             var response = await _httpClient.PutAsJsonAsync(url, data, JsonOptions);
-            response.EnsureSuccessStatusCode();
+            await EnsureSuccessAsync(response);
         }
 
         public async Task<T> PatchAsync<T>(string url, object data)
@@ -99,7 +109,7 @@ namespace Pr4VVG
             {
                 request.Content = JsonContent.Create(data, options: JsonOptions);
                 var response = await _httpClient.SendAsync(request);
-                response.EnsureSuccessStatusCode();
+                await EnsureSuccessAsync(response);
                 return await response.Content.ReadFromJsonAsync<T>(JsonOptions);
             }
         }
@@ -110,14 +120,14 @@ namespace Pr4VVG
             {
                 request.Content = JsonContent.Create(data, options: JsonOptions);
                 var response = await _httpClient.SendAsync(request);
-                response.EnsureSuccessStatusCode();
+                await EnsureSuccessAsync(response);
             }
         }
 
         public async Task DeleteAsync(string url)
         {
             var response = await _httpClient.DeleteAsync(url);
-            response.EnsureSuccessStatusCode();
+            await EnsureSuccessAsync(response);
         }
     }
 

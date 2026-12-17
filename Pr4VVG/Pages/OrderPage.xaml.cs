@@ -29,6 +29,8 @@ namespace Pr4VVG.Pages
             InitializeComponent();
             _orderId = orderId;
             _isAdmin = isAdmin;
+            if (_isAdmin)
+                AdminStatusPanel.Visibility = Visibility.Visible;
             LoadOrder();
         }
 
@@ -36,13 +38,51 @@ namespace Pr4VVG.Pages
         {
             try
             {
-                var order = await ApiClient.Instance.GetAsync<Order>($"api/Order/{_orderId}");
+                var order = await ApiClient.Instance.GetAsync<Order>($"api/order/{_orderId}");
                 DataContext = order;
+                if (_isAdmin)
+                {
+                    var statuses = await ApiClient.Instance.GetAsync<List<string>>("api/order_status");
+                    StatusCombo.ItemsSource = statuses;
+                    StatusCombo.SelectedItem = order.Status;
+                }
             }
             catch (System.Exception ex)
             {
                 MessageBox.Show(ex.Message);
             }
+        }
+
+        private async void SaveStatus_Click(object sender, RoutedEventArgs e)
+        {
+            if (!_isAdmin) return;
+            var newStatus = StatusCombo.SelectedItem as string;
+            if (string.IsNullOrWhiteSpace(newStatus))
+            {
+                MessageBox.Show("Выберите статус");
+                return;
+            }
+            try
+            {
+                var updated = await ApiClient.Instance.PatchAsync<Order>($"api/order/{_orderId}", new OrderPatch
+                {
+                    Status = newStatus
+                });
+                DataContext = updated;
+                MessageBox.Show("Статус заказа обновлён");
+            }
+            catch (System.Exception ex)
+            {
+                MessageBox.Show($"Ошибка обновления статуса: {ex.Message}");
+            }
+        }
+
+        private void BackButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (NavigationService != null && NavigationService.CanGoBack)
+                NavigationService.GoBack();
+            else
+                NavigationService?.Navigate(_isAdmin ? (Page)new AdminPage() : new OrdersHistoryPage());
         }
     }
 }

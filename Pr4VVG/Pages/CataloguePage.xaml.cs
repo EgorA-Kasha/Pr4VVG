@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Globalization;
 using Pr4.Common.DTOs;
 
 namespace Pr4VVG.Pages
@@ -26,7 +27,24 @@ namespace Pr4VVG.Pages
         public CataloguePage()
         {
             InitializeComponent();
+            UpdateAuthButtons();
             LoadData();
+        }
+
+        private void UpdateAuthButtons()
+        {
+            if (ApiClient.CurrentUser.HasValue)
+            {
+                AuthButton.Content = "Выйти";
+                AdminButton.Visibility = ApiClient.CurrentUser.Value.Role == "Admin"
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+            }
+            else
+            {
+                AuthButton.Content = "Войти";
+                AdminButton.Visibility = Visibility.Collapsed;
+            }
         }
 
         private async void LoadData()
@@ -34,10 +52,11 @@ namespace Pr4VVG.Pages
             try
             {
                 _allProducts = await ApiClient.Instance.GetAsync<List<Product>>("api/product");
-                ProductsControl.ItemsSource = _allProducts;
-                var categories = await ApiClient.Instance.GetAsync<List<Category>>("api/category");
+                var categories = await ApiClient.Instance.GetAsync<List<Category>>("api/category") ?? new List<Category>();
+                categories.Insert(0, new Category { Id = 0, Name = "Все категории" });
                 CategoryCombo.ItemsSource = categories;
-                CategoryCombo.DisplayMemberPath = "Name";
+                CategoryCombo.SelectedIndex = 0;
+                ApplyFilters();
             }
             catch (System.Exception ex)
             {
@@ -45,26 +64,44 @@ namespace Pr4VVG.Pages
             }
         }
 
-        private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        private void Filter_Changed(object sender, RoutedEventArgs e)
         {
-            if (_allProducts == null) return;
-            var search = SearchBox.Text.ToLower();
-            ProductsControl.ItemsSource = _allProducts.Where(p => p.Name.ToLower().Contains(search)).ToList();
+            ApplyFilters();
         }
 
-        private void FilterButton_Click(object sender, RoutedEventArgs e)
+        private static bool TryParsePrice(string text, out decimal value)
         {
-            if (_allProducts == null) return;
+            value = 0;
+            if (string.IsNullOrWhiteSpace(text)) return false;
+            var normalized = text.Trim().Replace(',', '.');
+            return decimal.TryParse(normalized, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
+        }
+
+        private void ApplyFilters()
+        {
+            if (_allProducts == null || ProductsControl == null) return;
             var filtered = _allProducts.AsEnumerable();
 
-            if (CategoryCombo.SelectedItem is Category cat)
-                filtered = filtered.Where(p => p.Category.Id == cat.Id);
+            var search = SearchBox?.Text?.Trim();
+            if (!string.IsNullOrEmpty(search))
+                filtered = filtered.Where(p => p.Name != null && p.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0);
 
-            if (decimal.TryParse(PriceFromBox.Text, out decimal from))
+            if (CategoryCombo?.SelectedItem is Category cat && cat.Id > 0)
+                filtered = filtered.Where(p => p.Category != null && p.Category.Id == cat.Id);
+
+            if (TryParsePrice(PriceFromBox?.Text, out decimal from))
                 filtered = filtered.Where(p => p.Price >= from);
 
-            if (decimal.TryParse(PriceToBox.Text, out decimal to))
+            if (TryParsePrice(PriceToBox?.Text, out decimal to))
                 filtered = filtered.Where(p => p.Price <= to);
+
+            if (SortCombo != null)
+            {
+                if (SortCombo.SelectedIndex == 1)
+                    filtered = filtered.OrderBy(p => p.Price);
+                else if (SortCombo.SelectedIndex == 2)
+                    filtered = filtered.OrderByDescending(p => p.Price);
+            }
 
             ProductsControl.ItemsSource = filtered.ToList();
         }
@@ -73,12 +110,26 @@ namespace Pr4VVG.Pages
         {
             if (sender is Button btn && btn.DataContext is Product product)
             {
-                NavigationService.Navigate(new ProductPage(product.Id, false));
+                var isAdmin = ApiClient.CurrentUser.HasValue && ApiClient.CurrentUser.Value.Role == "Admin";
+                NavigationService.Navigate(new ProductPage(product.Id, isAdmin));
             }
         }
 
         private void GoToCart_Click(object sender, RoutedEventArgs e) => NavigationService.Navigate(new CartPage());
         private void GoToFavorites_Click(object sender, RoutedEventArgs e) => NavigationService.Navigate(new FavoritesPage());
-        private void GoToAuth_Click(object sender, RoutedEventArgs e) => NavigationService.Navigate(new AuthPage());
+        private void GoToOrders_Click(object sender, RoutedEventArgs e) => NavigationService.Navigate(new OrdersHistoryPage());
+        private void GoToAdmin_Click(object sender, RoutedEventArgs e) => NavigationService.Navigate(new AdminPage());
+        private void GoToAuth_Click(object sender, RoutedEventArgs e)
+        {
+            if (ApiClient.CurrentUser.HasValue)
+            {
+                ApiClient.Instance.Logout();
+                UpdateAuthButtons();
+            }
+            else
+            {
+                NavigationService.Navigate(new AuthPage());
+            }
+        }
     }
 }

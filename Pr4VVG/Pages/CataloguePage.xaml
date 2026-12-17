@@ -16,27 +16,37 @@
 
         <Border BorderBrush="Gray" BorderThickness="0,0,0,1" Padding="10">
             <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="200"/>
-                    <ColumnDefinition Width="150"/>
-                    <ColumnDefinition Width="150"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-                <TextBox x:Name="SearchBox" Grid.Column="0" Height="30" Margin="0,0,10,0" ToolTip="Поиск по названию" TextChanged="SearchBox_TextChanged"/>
-                <ComboBox x:Name="CategoryCombo" Grid.Column="1" Height="30" Margin="0,0,10,0" ToolTip="Категория"/>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,0,10,0">
-                    <TextBox x:Name="PriceFromBox" Width="60" Height="30" ToolTip="Цена от"/>
-                    <TextBlock Text=" - " VerticalAlignment="Center"/>
-                    <TextBox x:Name="PriceToBox" Width="60" Height="30" ToolTip="Цена до"/>
-                </StackPanel>
+                <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Корзина" Width="80" Height="30" Margin="5,0" Click="GoToCart_Click"/>
+                        <Button Content="Избранное" Width="85" Height="30" Margin="5,0" Click="GoToFavorites_Click"/>
+                        <Button Content="Заказы" Width="75" Height="30" Margin="5,0" Click="GoToOrders_Click"/>
+                        <Button x:Name="AdminButton" Content="Админ" Width="70" Height="30" Margin="5,0" Visibility="Collapsed" Click="GoToAdmin_Click"/>
+                        <Button x:Name="AuthButton" Content="Войти" Width="80" Height="30" Margin="5,0,0,0" Click="GoToAuth_Click"/>
+                    </StackPanel>
+                    <TextBlock Text="Каталог" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
+                </DockPanel>
 
-                <Button Grid.Column="4" Content="Корзина" Width="80" Height="30" Margin="5,0" Click="GoToCart_Click"/>
-                <Button Grid.Column="5" Content="Избранное" Width="80" Height="30" Margin="5,0" Click="GoToFavorites_Click"/>
-                <Button Grid.Column="6" Content="Войти" Width="80" Height="30" Margin="5,0" Click="GoToAuth_Click"/>
+                <WrapPanel Grid.Row="1" VerticalAlignment="Center">
+                    <TextBox x:Name="SearchBox" Width="180" Height="30" Margin="0,0,10,0" ToolTip="Поиск по названию" TextChanged="Filter_Changed"/>
+                    <ComboBox x:Name="CategoryCombo" Width="160" Height="30" Margin="0,0,10,0" ToolTip="Категория" DisplayMemberPath="Name" SelectionChanged="Filter_Changed"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <TextBlock Text="Цена: " VerticalAlignment="Center"/>
+                        <TextBox x:Name="PriceFromBox" Width="65" Height="30" ToolTip="Цена от" TextChanged="Filter_Changed"/>
+                        <TextBlock Text=" - " VerticalAlignment="Center"/>
+                        <TextBox x:Name="PriceToBox" Width="65" Height="30" ToolTip="Цена до" TextChanged="Filter_Changed"/>
+                    </StackPanel>
+                    <ComboBox x:Name="SortCombo" Width="160" Height="30" ToolTip="Сортировка по цене" SelectionChanged="Filter_Changed" SelectedIndex="0">
+                        <ComboBoxItem Content="По умолчанию"/>
+                        <ComboBoxItem Content="Сначала дешевле"/>
+                        <ComboBoxItem Content="Сначала дороже"/>
+                    </ComboBox>
+                </WrapPanel>
             </Grid>
         </Border>
 

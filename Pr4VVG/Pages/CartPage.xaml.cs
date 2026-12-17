@@ -44,7 +44,28 @@ namespace Pr4VVG.Pages
                 TotalPriceText.Text = $"{TotalPrice} руб.";
 
                 var points = await ApiClient.Instance.GetAsync<List<PickupPoint>>("api/pickup_point");
-                PickupPointCombo.ItemsSource = points;
+                var activePoints = points?.Where(p => p.IsActive).ToList() ?? new List<PickupPoint>();
+                PickupPointCombo.ItemsSource = activePoints;
+                if (activePoints.Count > 0 && PickupPointCombo.SelectedIndex < 0)
+                    PickupPointCombo.SelectedIndex = 0;
+
+                if (DeliveryMethodCombo.ItemsSource == null)
+                {
+                    List<string> methods;
+                    try
+                    {
+                        methods = await ApiClient.Instance.GetAsync<List<string>>("api/delivery_method");
+                    }
+                    catch
+                    {
+                        methods = null;
+                    }
+                    if (methods == null || methods.Count == 0)
+                        methods = new List<string> { "Самовывоз (ПВЗ)", "Доставка по адресу" };
+                    DeliveryMethodCombo.ItemsSource = methods;
+                    DeliveryMethodCombo.SelectedIndex = 0;
+                    UpdateDeliveryFields();
+                }
             }
             catch (System.Exception ex)
             {
@@ -104,9 +125,91 @@ namespace Pr4VVG.Pages
             }
         }
 
+        private bool IsPickupMethod(string method)
+        {
+            if (string.IsNullOrWhiteSpace(method)) return false;
+            var lower = method.ToLowerInvariant();
+            return lower.Contains("самовывоз") || lower.Contains("pickup") || lower.Contains("пвз");
+        }
+
+        private void UpdateDeliveryFields()
+        {
+            var method = DeliveryMethodCombo?.SelectedItem as string;
+            var isPickup = IsPickupMethod(method);
+            if (PickupPointCombo != null) PickupPointCombo.IsEnabled = isPickup;
+            if (DeliveryAddressBox != null) DeliveryAddressBox.IsEnabled = !isPickup;
+        }
+
+        private void DeliveryMethodCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            UpdateDeliveryFields();
+        }
+
         private async void Checkout_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Логика оформления заказа (POST api/Order)");
+            if (!ApiClient.CurrentUser.HasValue)
+            {
+                MessageBox.Show("Войдите в аккаунт для оформления заказа");
+                return;
+            }
+            if (_cart == null || _cart.Count == 0)
+            {
+                MessageBox.Show("Корзина пуста");
+                return;
+            }
+            var method = DeliveryMethodCombo.SelectedItem as string;
+            if (string.IsNullOrWhiteSpace(method))
+            {
+                MessageBox.Show("Выберите способ получения");
+                return;
+            }
+
+            int? pickupPointId = null;
+            string deliveryAddress = null;
+            if (IsPickupMethod(method))
+            {
+                if (!(PickupPointCombo.SelectedValue is int pid))
+                {
+                    MessageBox.Show("Выберите пункт выдачи (ПВЗ)");
+                    return;
+                }
+                pickupPointId = pid;
+            }
+            else
+            {
+                deliveryAddress = DeliveryAddressBox.Text?.Trim();
+                if (string.IsNullOrEmpty(deliveryAddress))
+                {
+                    MessageBox.Show("Введите адрес доставки");
+                    return;
+                }
+            }
+
+            try
+            {
+                var order = await ApiClient.Instance.PostAsync<Order>("api/order", new OrderNew
+                {
+                    FromCart = true,
+                    Products = new List<CartLine>(),
+                    DeliveryMethod = method,
+                    DeliveryAddress = deliveryAddress,
+                    PickupPoint = pickupPointId
+                });
+                MessageBox.Show($"Заказ №{order.Id} успешно оформлен!");
+                NavigationService?.Navigate(new OrderPage(order.Id, false));
+            }
+            catch (System.Exception ex)
+            {
+                MessageBox.Show($"Ошибка оформления заказа: {ex.Message}");
+            }
+        }
+
+        private void BackButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (NavigationService != null && NavigationService.CanGoBack)
+                NavigationService.GoBack();
+            else
+                NavigationService?.Navigate(new CataloguePage());
         }
     }
 }

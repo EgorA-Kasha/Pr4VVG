@@ -21,7 +21,6 @@ namespace Pr4VVG.Pages
     /// </summary>
     public partial class FavoritesPage : Page
     {
-        private User _currentUser;
         public FavoritesPage()
         {
             InitializeComponent();
@@ -44,6 +43,48 @@ namespace Pr4VVG.Pages
             {
                 MessageBox.Show(ex.Message);
             }
+        }
+
+        private async void AddToCart_Click(object sender, RoutedEventArgs e)
+        {
+            if (!ApiClient.CurrentUser.HasValue) return;
+            if (sender is Button btn && btn.DataContext is Product product)
+            {
+                try
+                {
+                    await ApiClient.Instance.PutAsync($"api/user/{ApiClient.CurrentUser.Value.Id}/cart/{product.Id}", new CartLineNew { Count = 1 });
+                    MessageBox.Show("Товар добавлен в корзину");
+                }
+                catch (System.Exception ex)
+                {
+                    MessageBox.Show(ex.Message);
+                }
+            }
+        }
+
+        private async void RemoveFavorite_Click(object sender, RoutedEventArgs e)
+        {
+            if (!ApiClient.CurrentUser.HasValue) return;
+            if (sender is Button btn && btn.DataContext is Product product)
+            {
+                try
+                {
+                    await ApiClient.Instance.DeleteAsync($"api/user/{ApiClient.CurrentUser.Value.Id}/favorite/{product.Id}");
+                    LoadFavorites();
+                }
+                catch (System.Exception ex)
+                {
+                    MessageBox.Show(ex.Message);
+                }
+            }
+        }
+
+        private void BackButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (NavigationService != null && NavigationService.CanGoBack)
+                NavigationService.GoBack();
+            else
+                NavigationService?.Navigate(new CataloguePage());
         }
     }
 }

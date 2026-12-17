@@ -22,7 +22,7 @@ namespace Pr4.Common.DTOs
         public decimal Price { get; set; }
     }
 
-    public struct PickupPoint
+    public class PickupPoint
     {
         public int Id { get; set; }
         public string Name { get; set; }

@@ -24,10 +24,11 @@
 
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="Сортировка:" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <ComboBox x:Name="SortCombo" Width="150" SelectionChanged="SortCombo_SelectionChanged">
+                <ComboBox x:Name="SortCombo" Width="150" Margin="0,0,10,0" SelectionChanged="SortCombo_SelectionChanged">
                     <ComboBoxItem Content="Сначала новые" IsSelected="True"/>
                     <ComboBoxItem Content="Сначала старые"/>
                 </ComboBox>
+                <Button Content="Назад" Width="80" Height="28" Click="BackButton_Click"/>
             </StackPanel>
         </Grid>
 

@@ -19,7 +19,10 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <TextBlock Text="Корзина" FontSize="22" FontWeight="Bold" Margin="0,0,0,10"/>
+            <DockPanel Margin="0,0,0,10">
+                <Button DockPanel.Dock="Right" Content="Назад" Width="90" Height="30" Click="BackButton_Click"/>
+                <TextBlock Text="Корзина" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/>
+            </DockPanel>
 
             <ListView x:Name="CartList" Grid.Row="1" BorderThickness="0">
                 <ListView.ItemTemplate>
@@ -52,16 +55,13 @@
                 <TextBlock Text="Оформление заказа" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
 
                 <TextBlock Text="Способ получения:" Margin="0,0,0,5"/>
-                <ComboBox Margin="0,0,0,15" Height="30">
-                    <ComboBoxItem Content="Самовывоз (ПВЗ)"/>
-                    <ComboBoxItem Content="Доставка по адресу"/>
-                </ComboBox>
+                <ComboBox x:Name="DeliveryMethodCombo" Margin="0,0,0,15" Height="30" SelectionChanged="DeliveryMethodCombo_SelectionChanged"/>
 
                 <TextBlock Text="Пункт выдачи (ПВЗ):" Margin="0,0,0,5"/>
                 <ComboBox x:Name="PickupPointCombo" Margin="0,0,0,10" Height="30" DisplayMemberPath="Address" SelectedValuePath="Id"/>
 
                 <TextBlock Text="Или адрес доставки:" Margin="0,0,0,5"/>
-                <TextBox Height="60" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,15"/>
+                <TextBox x:Name="DeliveryAddressBox" Height="60" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,15"/>
 
                 <TextBlock Text="Сумма заказа:" FontSize="16" FontWeight="Bold"/>
                 <TextBlock x:Name="TotalPriceText" Text="{Binding TotalPrice, StringFormat={}{0} руб.}" FontSize="20" FontWeight="Bold" Margin="0,5,0,15"/>

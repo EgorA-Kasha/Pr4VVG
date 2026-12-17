@@ -14,7 +14,10 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="Избранное" FontSize="22" FontWeight="Bold" Margin="0,0,0,10"/>
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <Button DockPanel.Dock="Right" Content="Назад" Width="90" Height="30" Click="BackButton_Click"/>
+            <TextBlock Text="Избранное" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/>
+        </DockPanel>
 
         <ListView x:Name="FavoritesList" Grid.Row="1" BorderThickness="0">
             <ListView.ItemTemplate>
@@ -30,8 +33,8 @@
                         <Image Grid.Column="0" Source="{Binding FullImagePath}" Stretch="Uniform"/>
                         <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontSize="16"/>
                         <TextBlock Grid.Column="2" Text="{Binding Price, StringFormat={}{0} руб.}" VerticalAlignment="Center"/>
-                        <Button Grid.Column="3" Content="В корзину" Width="100" Margin="0,0,10,0"/>
-                        <Button Grid.Column="4" Content="Удалить" Width="80"/>
+                        <Button Grid.Column="3" Content="В корзину" Width="100" Margin="0,0,10,0" Click="AddToCart_Click"/>
+                        <Button Grid.Column="4" Content="Удалить" Width="80" Click="RemoveFavorite_Click"/>
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>

@@ -4,9 +4,9 @@ using System.Text.Json.Serialization;
 namespace Pr4.Common.DTOs
 {
 
-    public struct Category
+    public class Category
     {
-        public int Id{ get; set; }
+        public int Id { get; set; }
         public string Name { get; set; }
     }
 

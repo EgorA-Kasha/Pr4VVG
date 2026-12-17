@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Collections.ObjectModel;
 using Pr4.Common.DTOs;
 
 namespace Pr4VVG.Pages
@@ -24,7 +25,7 @@ namespace Pr4VVG.Pages
         public AdminPage()
         {
             InitializeComponent();
-            LoadAllData();
+            Loaded += (s, e) => LoadAllData();
         }
 
         private async void LoadAllData()
@@ -37,16 +38,32 @@ namespace Pr4VVG.Pages
                 var orders = await ApiClient.Instance.GetAsync<List<Order>>("api/order");
                 OrdersGrid.ItemsSource = orders;
 
-                var points = await ApiClient.Instance.GetAsync<List<PickupPoint>>("api/pickup_point");
-                PvzGrid.ItemsSource = points;
+                var points = await ApiClient.Instance.GetAsync<List<PickupPoint>>("api/pickup_point") ?? new List<PickupPoint>();
+                PvzGrid.ItemsSource = new ObservableCollection<PickupPoint>(points);
 
-                var categories = await ApiClient.Instance.GetAsync<List<Category>>("api/category");
-                CategoriesGrid.ItemsSource = categories;
+                var categories = await ApiClient.Instance.GetAsync<List<Category>>("api/category") ?? new List<Category>();
+                CategoriesGrid.ItemsSource = new ObservableCollection<Category>(categories);
             }
             catch (System.Exception ex)
             {
                 MessageBox.Show($"Ошибка загрузки данных: {ex.Message}");
             }
+        }
+
+        private void AddProduct_Click(object sender, RoutedEventArgs e)
+        {
+            NavigationService?.Navigate(new ProductPage(0, true));
+        }
+
+        private void GoToCatalogue_Click(object sender, RoutedEventArgs e)
+        {
+            NavigationService?.Navigate(new CataloguePage());
+        }
+
+        private void Logout_Click(object sender, RoutedEventArgs e)
+        {
+            ApiClient.Instance.Logout();
+            NavigationService?.Navigate(new CataloguePage());
         }
 
         private void OpenProduct_Click(object sender, RoutedEventArgs e)
@@ -72,12 +89,14 @@ namespace Pr4VVG.Pages
                 await System.Threading.Tasks.Task.Delay(100);
                 if (e.Row.Item is PickupPoint point)
                 {
+                    if (string.IsNullOrWhiteSpace(point.Name) || string.IsNullOrWhiteSpace(point.Address))
+                        return;
                     try
                     {
                         if (point.Id == 0)
-                            await ApiClient.Instance.PostAsync("api/pickup_point", new PickupPointNew { Name = point.Name, Address = point.Address });
+                            await ApiClient.Instance.PostAsync("api/pickup_point", new PickupPointNew { Name = point.Name.Trim(), Address = point.Address.Trim() });
                         else
-                            await ApiClient.Instance.PatchAsync($"api/pickup_point/{point.Id}", new PickupPointPatch { Name = point.Name, Address = point.Address, IsActive = point.IsActive });
+                            await ApiClient.Instance.PatchAsync($"api/pickup_point/{point.Id}", new PickupPointPatch { Name = point.Name.Trim(), Address = point.Address.Trim(), IsActive = point.IsActive });
 
                         LoadAllData();
                     }
@@ -96,12 +115,14 @@ namespace Pr4VVG.Pages
                 await System.Threading.Tasks.Task.Delay(100);
                 if (e.Row.Item is Category cat)
                 {
+                    if (string.IsNullOrWhiteSpace(cat.Name))
+                        return;
                     try
                     {
                         if (cat.Id == 0)
-                            await ApiClient.Instance.PostAsync("api/category", new CategoryNew { Name = cat.Name });
+                            await ApiClient.Instance.PostAsync("api/category", new CategoryNew { Name = cat.Name.Trim() });
                         else
-                            await ApiClient.Instance.PatchAsync($"api/category/{cat.Id}", new CategoryPatch { Name = cat.Name });
+                            await ApiClient.Instance.PatchAsync($"api/category/{cat.Id}", new CategoryPatch { Name = cat.Name.Trim() });
 
                         LoadAllData();
                     }

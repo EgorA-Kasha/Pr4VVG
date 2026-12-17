@@ -33,4 +33,15 @@ public class EnumController : ControllerBase
             .ToListAsync();
         return Ok(statuses);
     }
+
+    [HttpGet("api/delivery_method")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetDeliveryMethods()
+    {
+        var methods = await _context.DeliveryMethods
+            .AsNoTracking()
+            .Select(d => d.Name)
+            .ToListAsync();
+        return Ok(methods);
+    }
 }

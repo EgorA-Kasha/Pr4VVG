@@ -9,15 +9,28 @@
       Title="Панель админа">
 
     <Grid Margin="10">
-        <TabControl>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="В каталог" Width="95" Height="30" Margin="0,0,8,0" Click="GoToCatalogue_Click"/>
+                <Button Content="Выйти" Width="80" Height="30" Click="Logout_Click"/>
+            </StackPanel>
+            <TextBlock Text="Панель администратора" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
+        </DockPanel>
+
+        <TabControl Grid.Row="1">
             <TabItem Header="Товары">
                 <Grid Margin="5">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <Button Grid.Row="0" Content="Добавить товар" HorizontalAlignment="Right" Width="150" Height="30" Margin="0,0,0,10"/>
-                    <DataGrid x:Name="ProductsGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="30">
+                    <Button Grid.Row="0" Content="Добавить товар" HorizontalAlignment="Right" Width="150" Height="30" Margin="0,0,0,10" Click="AddProduct_Click"/>
+                    <DataGrid x:Name="ProductsGrid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" RowHeight="30">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                             <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
@@ -38,7 +51,7 @@
 
             <TabItem Header="Заказы">
                 <Grid Margin="5">
-                    <DataGrid x:Name="OrdersGrid" AutoGenerateColumns="False" CanUserAddRows="False" HeadersVisibility="Column" RowHeight="30">
+                    <DataGrid x:Name="OrdersGrid" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" RowHeight="30">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
                             <DataGridTextColumn Header="Пользователь" Binding="{Binding User.Login}" Width="150"/>
@@ -59,7 +72,7 @@
 
             <TabItem Header="Пункты выдачи (ПВЗ)">
                 <Grid Margin="5">
-                    <DataGrid x:Name="PvzGrid" AutoGenerateColumns="False" CanUserAddRows="True" CanUserDeleteRows="True" HeadersVisibility="Column" RowHeight="30" RowEditEnding="PvzGrid_RowEditEnding">
+                    <DataGrid x:Name="PvzGrid" AutoGenerateColumns="False" CanUserAddRows="True" CanUserDeleteRows="False" HeadersVisibility="Column" RowHeight="30" RowEditEnding="PvzGrid_RowEditEnding">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" IsReadOnly="True" Width="50"/>
                             <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="200"/>
@@ -72,7 +85,7 @@
 
             <TabItem Header="Категории">
                 <Grid Margin="5">
-                    <DataGrid x:Name="CategoriesGrid" AutoGenerateColumns="False" CanUserAddRows="True" CanUserDeleteRows="True" HeadersVisibility="Column" RowHeight="30" RowEditEnding="CategoriesGrid_RowEditEnding">
+                    <DataGrid x:Name="CategoriesGrid" AutoGenerateColumns="False" CanUserAddRows="True" CanUserDeleteRows="False" HeadersVisibility="Column" RowHeight="30" RowEditEnding="CategoriesGrid_RowEditEnding">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID" Binding="{Binding Id}" IsReadOnly="True" Width="50"/>
                             <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>

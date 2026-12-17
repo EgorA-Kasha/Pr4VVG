@@ -70,8 +70,17 @@ namespace Pr4VVG.Pages
         {
             if (sender is Button btn && btn.DataContext is Order order)
             {
-                NavigationService.Navigate(new OrderPage(order.Id, false));
+                var isAdmin = ApiClient.CurrentUser.HasValue && ApiClient.CurrentUser.Value.Role == "Admin";
+                NavigationService.Navigate(new OrderPage(order.Id, isAdmin));
             }
+        }
+
+        private void BackButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (NavigationService != null && NavigationService.CanGoBack)
+                NavigationService.GoBack();
+            else
+                NavigationService?.Navigate(new CataloguePage());
         }
     }
 }
