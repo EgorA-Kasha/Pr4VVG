@@ -183,6 +183,11 @@ namespace Pr4VVG.Pages
                     MessageBox.Show("Введите адрес доставки");
                     return;
                 }
+                if (TotalPrice < 600 & method == "Доставка по адресу")
+                {
+                    MessageBox.Show("Доставка только от 600 руб.");
+                    return;
+                }
             }
 
             try

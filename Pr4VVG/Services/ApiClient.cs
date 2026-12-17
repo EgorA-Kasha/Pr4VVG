@@ -24,7 +24,7 @@ namespace Pr4VVG
 
         private ApiClient()
         {
-            var baseUrl = Environment.GetEnvironmentVariable("PR4VVG_API_URL") ?? "http://localhost:5037/";
+            var baseUrl = Environment.GetEnvironmentVariable("PR4VVG_API_URL") ?? "http://localhost:5000/";
             _httpClient = new HttpClient { BaseAddress = new Uri(baseUrl) };
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         }
